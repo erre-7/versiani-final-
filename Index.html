@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico 3.0 — Versiani × Cloud Humans</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand:#C88D6C; --brand-dark:#6E4D3B; --brand-light:#F8F1ED; --brand-mid:#DEBAA6;
+  --ch-orange:#FF8C42; --ch-orange-light:#FFF5EE;
+  --green:#10B981; --green-light:#ECFDF5;
+  --amber:#F59E0B; --amber-light:#FFFBEB;
+  --blue:#3B82F6; --blue-light:#EFF6FF;
+  --purple:#8B5CF6; --purple-light:#F3EEFE;
+  --slate:#64748B; --slate-light:#F1F5F9;
+  --red:#EF4444; --red-light:#FEF2F2;
+  --dark:#111827; --gray:#6B7280;
+  --gray-light:#F8FAF9; --gray-border:#E5E9E2;
+  --white:#FFFFFF; --text:#111827;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',-apple-system,sans-serif; background:var(--gray-light); color:var(--text); min-height:100vh; }
+.site-header { background:var(--white); border-bottom:1px solid var(--gray-border); padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:100; }
+.logos { display:flex; align-items:center; gap:1.25rem; }
+.logo-client { display:flex; align-items:center; gap:0.5rem; }
+.logo-client .name { font-size:1.5rem; font-weight:700; color:var(--brand); letter-spacing:-0.04em; text-transform:lowercase; }
+.logo-client img { height:36px; width:auto; max-width:160px; object-fit:contain; }
+.logo-sep { width:1px; height:24px; background:var(--gray-border); }
+.logo-ch img { height:30px; width:auto; display:block; }
+.header-badge { background:var(--brand-light); color:var(--brand-dark); font-size:0.75rem; font-weight:600; padding:0.3rem 0.75rem; border-radius:20px; }
+.nav-tabs { background:var(--white); border-bottom:1px solid var(--gray-border); display:flex; padding:0 2rem; overflow-x:auto; position:sticky; top:60px; z-index:90; }
+.nav-tab { padding:0.875rem 1.1rem; font-size:0.85rem; font-weight:500; color:var(--gray); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:all 0.2s; background:none; border:none; font-family:inherit; }
+.nav-tab:hover { color:var(--brand); }
+.nav-tab.active { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
+.main { max-width:1140px; margin:0 auto; padding:2.5rem 2rem; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.section-header { margin-bottom:1.75rem; }
+.section-title { font-size:1.5rem; font-weight:700; letter-spacing:-0.02em; }
+.section-subtitle { font-size:0.875rem; color:var(--gray); margin-top:0.35rem; }
+.section-rule { width:32px; height:3px; background:var(--brand); border-radius:2px; margin-top:0.6rem; }
+
+/* ---- HERO ---- */
+.hero-grid { display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:1rem; margin-bottom:1.25rem; }
+.hero-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.4rem; position:relative; overflow:hidden; }
+.hero-card.featured { background:linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%); border-color:transparent; }
+.hero-card .label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.5rem; }
+.hero-card.featured .label { color:rgba(255,255,255,0.9); }
+.hero-card .value { font-size:1.9rem; font-weight:700; letter-spacing:-0.03em; line-height:1.05; transition:transform 0.18s; }
+.hero-card.featured .value { color:white; font-size:2.3rem; }
+.hero-card .sub { font-size:0.74rem; color:var(--gray); margin-top:0.45rem; line-height:1.4; }
+.hero-card.featured .sub { color:rgba(255,255,255,0.9); }
+.accent-bar { position:absolute; bottom:0; left:0; height:3px; width:100%; background:var(--brand); }
+.hero-card.featured .accent-bar { background:rgba(255,255,255,0.35); }
+.gap-pill { display:inline-block; margin-top:0.5rem; font-size:0.7rem; font-weight:700; padding:0.18rem 0.5rem; border-radius:20px; background:rgba(255,255,255,0.18); color:white; }
+
+.state-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+.state-row .lbl { font-size:0.8rem; font-weight:600; color:var(--gray); }
+.state-btn { padding:0.4rem 0.95rem; border-radius:20px; font-size:0.8rem; font-weight:600; cursor:pointer; border:1.5px solid var(--gray-border); background:white; color:var(--gray); transition:all 0.15s; font-family:inherit; }
+.state-btn:hover { border-color:var(--brand); color:var(--brand); }
+.state-btn.active { background:var(--brand); border-color:var(--brand); color:white; }
+.state-hint { font-size:0.72rem; color:var(--gray); margin-left:0.25rem; }
+
+.vg-toggle { display:inline-flex; background:var(--white); border:1px solid var(--gray-border); border-radius:10px; padding:3px; margin-bottom:1.25rem; }
+.vg-toggle button { padding:0.45rem 1rem; font-size:0.8rem; font-weight:600; border:none; background:transparent; color:var(--gray); border-radius:8px; cursor:pointer; font-family:inherit; }
+.vg-toggle button.active { background:var(--brand); color:white; }
+.flow-wrap { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem 1.75rem; }
+.flow-svg { width:100%; height:auto; display:block; }
+.flow-svg text { font-family:'DM Sans',sans-serif; }
+.flow-legend { display:flex; gap:1.25rem; flex-wrap:wrap; font-size:0.74rem; color:var(--gray); margin-top:0.5rem; justify-content:center; }
+.flow-legend span { display:inline-flex; align-items:center; gap:0.35rem; }
+.flow-caption { font-size:0.8rem; color:var(--gray); line-height:1.55; margin-top:1rem; border-top:1px solid var(--gray-border); padding-top:1rem; }
+
+.brand-info-box { background:var(--brand-light); border-left:3px solid var(--brand); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-bottom:1.5rem; font-size:0.85rem; color:var(--brand-dark); display:flex; align-items:flex-start; gap:0.85rem; line-height:1.55; }
+.info-box { background:var(--green-light); border-left:3px solid var(--green); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-top:1.5rem; font-size:0.875rem; line-height:1.55; }
+.info-box strong { color:var(--green); }
+.note-box { background:var(--amber-light); border-left:3px solid var(--amber); border-radius:0 10px 10px 0; padding:0.85rem 1.25rem; margin-top:1rem; font-size:0.8rem; line-height:1.5; color:#92660C; }
+
+.class-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:0.5rem; }
+.class-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.1rem 1.25rem; border-top:3px solid var(--brand); }
+.class-card .cname { font-weight:700; font-size:0.95rem; margin-bottom:0.15rem; }
+.class-card .cnum { font-size:1.5rem; font-weight:700; letter-spacing:-0.02em; }
+.class-card .cret { font-size:0.72rem; color:var(--gray); margin-top:0.35rem; line-height:1.4; }
+
+/* ---- COMPOSIÇÃO (accordion) ---- */
+.comp-section { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:0.5rem 1.75rem; }
+.comp-row { border-bottom:1px dashed var(--gray-border); }
+.comp-row:last-child { border-bottom:none; }
+.comp-parent { border:1px solid var(--gray-border); border-radius:12px; margin:0.75rem 0; padding:0 1rem; background:linear-gradient(180deg,var(--slate-light) 0%,transparent 14%); }
+.comp-parent-head { display:flex; align-items:flex-start; gap:1rem; padding:0.9rem 0.1rem 0.7rem; border-bottom:1px solid var(--gray-border); }
+.comp-parent-head .comp-bar-label { width:309px; }
+.comp-parent-head .name { font-size:0.92rem; font-weight:700; }
+.comp-parent .comp-row { padding-left:1.4rem; }
+.comp-row.comp-child .name { font-weight:500; color:var(--gray); }
+.comp-row.comp-child .comp-head:hover .name { color:var(--brand); }
+.comp-head { display:flex; align-items:flex-start; gap:1rem; padding:1rem 0; cursor:pointer; }
+.comp-head:hover .name { color:var(--brand); }
+.comp-caret { flex-shrink:0; width:18px; color:var(--gray); transition:transform 0.2s; padding-top:0.15rem; font-size:0.8rem; }
+.comp-row.open .comp-caret { transform:rotate(90deg); }
+.comp-bar-label { width:290px; flex-shrink:0; }
+.comp-bar-label .name { font-size:0.88rem; font-weight:600; display:block; margin-bottom:0.2rem; }
+.comp-bar-label .desc { font-size:0.72rem; color:var(--gray); line-height:1.45; display:block; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.comp-right { flex:1; }
+.comp-meta-row { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.5rem; flex-wrap:wrap; }
+.bar-track { flex:1; min-width:110px; height:24px; background:var(--gray-light); border-radius:6px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:6px; display:flex; align-items:center; padding-left:0.6rem; }
+.bar-fill span { font-size:0.7rem; font-weight:600; color:white; white-space:nowrap; }
+.bar-pct { font-size:0.85rem; font-weight:700; width:44px; text-align:right; }
+.class-badge { font-size:0.68rem; font-weight:700; padding:0.18rem 0.5rem; border-radius:5px; white-space:nowrap; }
+.class-badge.conteudo { background:var(--brand-light); color:var(--brand-dark); }
+.class-badge.edicao { background:var(--ch-orange-light); color:var(--ch-orange); }
+.class-badge.visualizacao { background:var(--blue-light); color:var(--blue); }
+.class-badge.n3 { background:var(--purple-light); color:var(--purple); }
+.class-badge.ruido { background:#F1F1F1; color:var(--gray); }
+.class-badge.misto { background:var(--slate-light); color:var(--slate); }
+.ret-pair { display:flex; gap:0.5rem; flex-wrap:wrap; }
+.ret-stat { font-size:0.7rem; color:var(--gray); background:var(--gray-light); border:1px solid var(--gray-border); border-radius:6px; padding:0.15rem 0.5rem; }
+.ret-stat b { font-family:'DM Mono',monospace; color:var(--text); font-weight:700; }
+.ret-stat.alvo b { color:var(--green); }
+.tag-state { font-size:0.66rem; font-weight:700; padding:0.14rem 0.45rem; border-radius:20px; }
+.tag-state.dia1 { background:var(--gray-light); color:var(--gray); border:1px solid var(--gray-border); }
+.tag-state.construcao { background:var(--amber-light); color:var(--amber); }
+.tag-state.alvo { background:var(--green-light); color:var(--green); }
+.frac-line { font-size:0.72rem; color:var(--slate); margin-top:0.15rem; }
+.frac-line b { font-weight:700; }
+
+.comp-detail { display:none; padding:0 0 1.25rem 2.1rem; }
+.comp-row.open .comp-detail { display:block; }
+.detail-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:1.25rem; }
+.detail-block h5 { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--gray); margin-bottom:0.5rem; }
+.detail-block p { font-size:0.8rem; line-height:1.55; color:var(--text); margin-bottom:0.85rem; }
+.score-chips { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem; }
+.score-chip { font-size:0.7rem; background:var(--gray-light); border:1px solid var(--gray-border); border-radius:6px; padding:0.2rem 0.55rem; }
+.score-chip b { font-family:'DM Mono',monospace; }
+.integ-need { display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.3rem; }
+.integ-chip { font-family:'DM Mono',monospace; font-size:0.66rem; padding:0.12rem 0.45rem; border-radius:4px; border:1px solid var(--gray-border); background:var(--gray-light); color:var(--gray); }
+.integ-chip.live { background:var(--green-light); color:var(--green); border-color:var(--green); }
+.integ-chip.build { background:var(--amber-light); color:var(--amber); border-color:var(--amber); }
+.sample-card { background:var(--gray-light); border-radius:10px; padding:0.85rem 1rem; margin-bottom:0.6rem; }
+.msg-bubble { font-size:0.78rem; line-height:1.5; padding:0.5rem 0.75rem; border-radius:10px 10px 10px 3px; background:var(--white); border:1px solid var(--gray-border); display:inline-block; max-width:100%; }
+.msg-bubble.agent { background:var(--brand-light); color:var(--brand-dark); border:none; border-radius:10px 10px 3px 10px; margin-top:0.35rem; }
+
+/* ---- MAPA DE INTEGRAÇÕES ---- */
+#map-live-banner { background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 100%); color:white; padding:1.25rem 1.75rem; border-radius:14px; margin-bottom:1.25rem; box-shadow:0 6px 20px rgba(0,0,0,0.12); position:sticky; top:108px; z-index:50; }
+#map-live-banner .live-row { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; flex-wrap:wrap; }
+#map-live-banner .label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; opacity:0.9; margin-bottom:0.2rem; }
+#map-live-banner .num-row { display:flex; align-items:baseline; gap:0.6rem; }
+#map-live-banner .live-num { font-size:2.1rem; font-weight:700; letter-spacing:-0.03em; line-height:1; transition:transform 0.18s; }
+#map-live-banner .scale { font-size:0.8rem; opacity:0.9; }
+#map-live-banner .help { font-size:0.76rem; opacity:0.92; line-height:1.5; max-width:360px; }
+.map-progress { height:7px; background:rgba(255,255,255,0.25); border-radius:6px; margin-top:0.75rem; overflow:hidden; position:relative; }
+.map-progress .dia1mark { position:absolute; top:-3px; bottom:-3px; width:2px; background:rgba(255,255,255,0.7); }
+.map-progress .fill { height:100%; background:white; border-radius:6px; transition:width 0.25s ease; }
+
+.map-viewtoggle { display:inline-flex; background:var(--white); border:1px solid var(--gray-border); border-radius:10px; padding:3px; margin-bottom:1rem; }
+.map-viewtoggle button { padding:0.45rem 1rem; font-size:0.8rem; font-weight:600; border:none; background:transparent; color:var(--gray); border-radius:8px; cursor:pointer; font-family:inherit; }
+.map-viewtoggle button.active { background:var(--brand); color:white; }
+
+/* grafo */
+.graph-wrap { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.25rem; margin-bottom:1.25rem; overflow-x:auto; }
+.graph-legend { display:flex; gap:1.25rem; flex-wrap:wrap; font-size:0.72rem; color:var(--gray); margin-bottom:0.75rem; }
+.graph-legend span { display:inline-flex; align-items:center; gap:0.35rem; }
+.lg-dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
+.graph-svg { width:100%; height:auto; display:block; }
+.graph-svg text { font-family:'DM Sans',sans-serif; }
+.gedge { stroke:#CBD5E1; stroke-width:1.5; fill:none; transition:opacity 0.15s, stroke 0.15s; }
+.gedge.live { stroke:var(--green); stroke-width:2.5; }
+.graph-svg.hl .gedge { opacity:0.1; }
+.graph-svg.hl .gedge.on { opacity:1; }
+.gnode { cursor:pointer; }
+.gnode rect, .gnode circle { transition:all 0.15s; }
+.gnode text { font-size:12px; fill:var(--text); }
+.gnode .sub { font-size:9px; fill:var(--gray); }
+.gth rect { fill:var(--white); stroke-width:2; }
+.gth.promoted rect { stroke:var(--green); fill:var(--green-light); }
+.gin circle { fill:var(--white); stroke-width:2; }
+.gin.s1 circle { fill:var(--amber-light); stroke:var(--amber); }
+.gin.s2 circle { fill:var(--green); stroke:var(--green); }
+.gin.s2 text.opi { fill:white; }
+.graph-hint { font-size:0.74rem; color:var(--gray); margin-top:0.5rem; text-align:center; }
+
+.map-bulk { display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; align-items:center; }
+.map-bulk .lbl { font-size:0.78rem; font-weight:600; color:var(--gray); margin-right:0.25rem; }
+.integ-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:0.85rem; }
+.integ-card.bloqueante { border-left:3px solid var(--amber); }
+.integ-head { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.integ-title { font-size:0.95rem; font-weight:700; }
+.integ-sub { font-size:0.74rem; color:var(--gray); margin-top:0.15rem; }
+.op-badge { font-size:0.64rem; font-weight:700; padding:0.12rem 0.45rem; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em; }
+.op-badge.read { background:var(--blue-light); color:var(--blue); }
+.op-badge.write { background:var(--ch-orange-light); color:var(--ch-orange); }
+.crit-badge { font-size:0.64rem; font-weight:700; padding:0.12rem 0.45rem; border-radius:20px; }
+.crit-badge.bloqueante { background:var(--amber-light); color:var(--amber); }
+.crit-badge.incremental { background:var(--gray-light); color:var(--gray); }
+.integ-meta { display:flex; gap:1.25rem; margin-top:0.75rem; flex-wrap:wrap; font-size:0.74rem; color:var(--gray); }
+.integ-meta b { color:var(--text); font-weight:700; }
+.integ-tags { margin-top:0.6rem; font-size:0.72rem; color:var(--gray); line-height:1.5; }
+.integ-tags .t { display:inline-block; background:var(--gray-light); border:1px solid var(--gray-border); border-radius:4px; padding:0.08rem 0.4rem; margin:0.1rem 0.15rem 0 0; }
+.integ-evid { margin-top:0.6rem; font-size:0.72rem; color:var(--gray); font-style:italic; line-height:1.5; border-left:2px solid var(--gray-border); padding-left:0.65rem; }
+.tri-state { display:inline-flex; border:1px solid var(--gray-border); border-radius:9px; overflow:hidden; margin-top:0.85rem; }
+.tri-state button { padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:600; border:none; background:white; color:var(--gray); cursor:pointer; font-family:inherit; border-right:1px solid var(--gray-border); }
+.tri-state button:last-child { border-right:none; }
+.tri-state button.on0 { background:var(--gray); color:white; }
+.tri-state button.on1 { background:var(--amber); color:white; }
+.tri-state button.on2 { background:var(--green); color:white; }
+
+/* ---- IMPACTO ---- */
+.mode-toggle { display:inline-flex; background:var(--white); border:1px solid var(--gray-border); border-radius:10px; padding:3px; margin-bottom:1.25rem; }
+.mode-toggle button { padding:0.45rem 1rem; font-size:0.8rem; font-weight:600; border:none; background:transparent; color:var(--gray); border-radius:8px; cursor:pointer; font-family:inherit; }
+.mode-toggle button.active { background:var(--brand); color:white; }
+.impact-banner { background:var(--brand-light); border-radius:12px; padding:0.85rem 1.25rem; margin-bottom:1.25rem; font-size:0.82rem; color:var(--brand-dark); }
+.impact-banner b { font-weight:700; }
+.op-control { display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }
+.op-control label { font-size:0.78rem; font-weight:500; color:var(--gray); width:150px; }
+.ctrl-btn { width:32px; height:32px; border-radius:50%; border:2px solid var(--brand); background:white; color:var(--brand); font-size:1.1rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:inherit; }
+.ctrl-btn:hover { background:var(--brand); color:white; }
+.ctrl-val-op { font-size:1.2rem; font-weight:700; color:var(--brand); min-width:5rem; text-align:center; font-family:'DM Mono',monospace; }
+.metrics-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0; }
+.impact-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem; }
+.impact-card.highlight { border-color:var(--brand); }
+.impact-label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.75rem; }
+.impact-compare { display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; }
+.impact-before, .impact-after { text-align:center; flex:1; }
+.impact-arrow { font-size:1.2rem; color:var(--brand); }
+.impact-val { font-size:1.5rem; font-weight:800; font-family:'DM Mono',monospace; letter-spacing:-0.03em; line-height:1; }
+.impact-val.before { color:var(--gray); }
+.impact-val.after { color:var(--green); }
+.impact-sub { font-size:0.72rem; color:var(--gray); margin-top:0.3rem; }
+.impact-delta { font-size:0.78rem; font-weight:700; background:var(--green-light); color:var(--green); padding:0.25rem 0.65rem; border-radius:20px; display:inline-block; }
+.scale-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.5rem; }
+.scale-card { background:var(--gray-light); border-radius:12px; padding:1.25rem; text-align:center; }
+.scale-card.featured { background:var(--brand-light); border:1.5px solid var(--brand-mid); }
+.scale-val { font-family:'DM Mono',monospace; font-size:1.8rem; font-weight:700; color:var(--brand); }
+.scale-label { font-size:0.78rem; color:var(--gray); margin-top:0.3rem; line-height:1.4; }
+.roi-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:1.25rem; }
+.roi-input { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem; }
+.roi-input h4 { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:1rem; }
+.roi-field { margin-bottom:1rem; }
+.roi-field label { display:block; font-size:0.78rem; font-weight:500; margin-bottom:0.35rem; }
+.roi-field input { width:100%; padding:0.55rem 0.75rem; font-family:inherit; font-size:0.9rem; border:1px solid var(--gray-border); border-radius:8px; }
+.roi-output { background:linear-gradient(135deg,var(--dark) 0%,#1f2937 100%); color:white; border-radius:14px; padding:1.75rem; }
+.roi-output h4 { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--brand-mid); margin-bottom:0.5rem; }
+.roi-period { display:inline-flex; background:rgba(255,255,255,0.08); border-radius:8px; padding:3px; margin-bottom:1.25rem; }
+.roi-period button { padding:0.35rem 0.85rem; font-size:0.75rem; font-weight:600; border:none; background:transparent; color:rgba(255,255,255,0.7); border-radius:6px; cursor:pointer; font-family:inherit; }
+.roi-period button.active { background:var(--brand); color:white; }
+.roi-result { background:rgba(255,255,255,0.08); border-radius:10px; padding:1rem 1.25rem; margin-bottom:0.75rem; display:flex; justify-content:space-between; align-items:center; }
+.roi-result.feat { background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); }
+.roi-result .lbl { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--brand-mid); display:block; margin-bottom:0.2rem; }
+.roi-result .desc { font-size:0.7rem; color:rgba(255,255,255,0.7); }
+.roi-result .val { font-family:'DM Mono',monospace; font-size:1.3rem; font-weight:700; }
+.roi-result.feat .val { color:var(--brand-mid); font-size:1.5rem; }
+
+.footer { text-align:center; padding:2rem; font-size:0.75rem; color:var(--gray); }
+
+/* ---- GAP JOURNEY ---- */
+.gap-journey { display:flex; align-items:stretch; margin:1.25rem 0 1.5rem; background:var(--white); border:1px solid var(--gray-border); border-radius:14px; overflow:hidden; }
+.gj-step { flex:1; padding:1.25rem 1.5rem; text-align:center; display:flex; flex-direction:column; justify-content:center; }
+.gj-step-header { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.4rem; }
+.gj-step-val { font-size:1.8rem; font-weight:700; font-family:'DM Mono',monospace; letter-spacing:-0.03em; line-height:1.1; }
+.gj-step-sub { font-size:0.72rem; color:var(--gray); margin-top:0.35rem; line-height:1.4; }
+.gj-step.launch .gj-step-val { color:var(--brand); }
+.gj-step.alvo .gj-step-val { color:var(--green); }
+.gj-arrow { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem 1.5rem; background:var(--amber-light); border-left:1px solid var(--gray-border); border-right:1px solid var(--gray-border); min-width:130px; }
+.gj-gap-pp { font-size:1.6rem; font-weight:800; font-family:'DM Mono',monospace; color:var(--amber); line-height:1; }
+.gj-gap-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--amber); margin-bottom:0.4rem; }
+.gj-gap-arrow { font-size:1.4rem; color:var(--amber); margin:0.2rem 0; }
+.gj-gap-sub { font-size:0.68rem; color:#92660C; text-align:center; line-height:1.4; }
+
+/* ---- IDS PALIATIVO NOTE ---- */
+.paliativo-note { font-size:0.72rem; color:#92660C; background:var(--amber-light); border:1px solid rgba(245,158,11,0.3); border-radius:6px; padding:0.3rem 0.6rem; display:inline-flex; align-items:flex-start; gap:0.35rem; margin-top:0.4rem; line-height:1.4; }
+
+/* ---- MAPA COMMERCIAL CONTEXT ---- */
+.mapa-ctx-bar { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1rem 1.5rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:2rem; flex-wrap:wrap; }
+.mapa-ctx-stat { text-align:center; min-width:80px; }
+.mapa-ctx-stat .cv { font-size:1.5rem; font-weight:700; font-family:'DM Mono',monospace; }
+.mapa-ctx-stat .cl { font-size:0.7rem; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.05em; margin-top:0.15rem; }
+.mapa-ctx-divider { width:1px; background:var(--gray-border); height:44px; align-self:center; }
+.mapa-ctx-desc { flex:1; min-width:200px; font-size:0.82rem; color:var(--gray); line-height:1.55; }
+.mapa-ctx-desc b { color:var(--text); }
+
+/* ---- CTA SECTION ---- */
+.cta-section { background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 100%); border-radius:14px; padding:1.75rem 2.5rem; margin:2rem 0 0; display:flex; align-items:center; justify-content:space-between; gap:1.5rem; flex-wrap:wrap; }
+.cta-text h3 { font-size:1.1rem; font-weight:700; color:white; margin:0 0 0.3rem; }
+.cta-text p { font-size:0.82rem; color:rgba(255,255,255,0.85); line-height:1.5; margin:0; }
+.cta-btn { background:white; color:var(--brand-dark); font-weight:700; font-size:0.85rem; padding:0.65rem 1.5rem; border-radius:8px; text-decoration:none; display:inline-block; white-space:nowrap; }
+.cta-btn:hover { background:rgba(255,255,255,0.9); }
+
+@media(max-width:860px) {
+  .hero-grid { grid-template-columns:1fr 1fr; }
+  .class-grid { grid-template-columns:1fr 1fr; }
+  .comp-bar-label { width:150px; }
+  .roi-grid, .metrics-grid, .detail-grid { grid-template-columns:1fr; }
+}
+
+/* breakdown equation */
+.breakdown-wrap { background:white; border-radius:14px; border:1px solid var(--gray-border); padding:1.25rem 1.5rem 1rem; margin-top:0.1rem; }
+.breakdown-title { font-size:0.72rem; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:1rem; }
+.bd-row { display:grid; grid-template-columns:1fr 28px 110px 24px 130px; align-items:center; gap:0.5rem; padding:0.45rem 0.85rem; border-radius:8px; }
+.bd-row:hover { background:var(--gray-light); }
+.bd-label { font-size:0.82rem; font-weight:600; color:var(--text); }
+.bd-sub { font-size:0.72rem; color:var(--gray); }
+.bd-pct { font-size:0.82rem; font-weight:700; text-align:right; }
+.bd-op { font-size:0.75rem; color:var(--gray); text-align:center; }
+.bd-contrib { display:flex; align-items:center; gap:0.45rem; }
+.bd-mini-bar-wrap { flex:1; background:#f0f4f8; border-radius:4px; height:8px; overflow:hidden; }
+.bd-mini-bar { height:100%; border-radius:4px; transition:width 0.4s; }
+.bd-pp { font-size:0.78rem; font-weight:700; min-width:28px; text-align:right; }
+.bd-tkts { font-size:0.68rem; color:var(--gray); min-width:40px; }
+.bd-total-row { display:grid; grid-template-columns:1fr 28px 110px 24px 130px; align-items:center; gap:0.5rem; margin-top:0.75rem; padding:0.6rem 0.85rem; background:#f0f5ff; border-radius:10px; }
+.bd-total-label { font-size:0.82rem; font-weight:700; color:var(--brand); }
+.bd-total-pct { font-size:1.05rem; font-weight:800; color:var(--brand); text-align:right; min-width:28px; }
+
+/* === PRESET-CARDS (Moavi format) === */
+.preset-cards { display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-bottom:1.35rem; }
+.preset-card { padding:1.1rem 1.25rem 0.9rem; border-radius:14px; border:2px solid var(--gray-border); background:white; cursor:pointer; transition:all 0.2s; text-align:center; position:relative; overflow:hidden; }
+.preset-card:hover { border-color:var(--brand); box-shadow:0 3px 12px rgba(8,91,191,0.1); transform:translateY(-1px); }
+.preset-card.active-preset { border-color:var(--brand); background:#f0f5ff; }
+.preset-icon { font-size:1.3rem; margin-bottom:0.25rem; line-height:1; }
+.preset-label { font-size:0.7rem; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.35rem; }
+.preset-card.active-preset .preset-label { color:var(--brand); }
+.preset-value { font-size:2.5rem; font-weight:800; color:var(--text); line-height:1; letter-spacing:-0.03em; margin-bottom:0.25rem; }
+.preset-card.active-preset .preset-value { color:var(--brand); }
+.preset-sub { font-size:0.72rem; color:var(--gray); line-height:1.4; }
+.accent-bar { position:absolute; bottom:0; left:0; right:0; height:3px; background:var(--brand); }
+
+.api-req-row { margin-top:0.3rem; display:flex; flex-wrap:wrap; gap:0.35rem; }
+.api-req-badge { font-size:0.68rem; background:#EFF6FF; border:1px solid #BFDBFE; color:#1D4ED8; border-radius:6px; padding:0.15rem 0.5rem; font-weight:600; }
+</style>
+</head>
+<body><header class="site-header">
+<div class="logos">
+<div class="logo-client" style="background:#1a1a2e;border-radius:8px;padding:4px 8px;"><img src="data:image/png;base64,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" alt="Versiani"><span style="display:none">versiani</span></div>
+<div class="logo-sep"></div>
+<div class="logo-ch"><img src="data:image/png;base64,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" alt="Cloud Humans"></div>
+</div>
+<div class="header-badge">Diagnóstico 3.0 · 353 conversas analisadas</div>
+</header><nav class="nav-tabs">
+<button class="nav-tab active" onclick="showTab('visao-geral',this)">Visão geral</button>
+<button class="nav-tab" onclick="showTab('composicao',this)">Composição da base</button>
+<button class="nav-tab" onclick="showTab('mapa',this)">Mapa de Integrações</button>
+</nav><main class="main">
+<div id="visao-geral" class="tab-content active">
+<div class="section-header">
+<div class="section-title">Diagnóstico 3.0 — Versiani</div>
+<div class="section-subtitle">353 conversas úteis · 25 temas · Jan-Jun 2026</div>
+<div class="section-rule"></div>
+</div>
+
+
+
+
+
+<div id="vg-cards">
+<div class="preset-cards">
+  <div class="preset-card active-preset" data-preset="lancamento" onclick="setPreset('lancamento',this)">
+    <div class="preset-icon">🚀</div>
+    <div class="preset-label">No lançamento</div>
+    <div class="preset-value" id="preset-pct-lancamento">65%</div>
+    <div class="preset-sub">Só IDS · Visualização e Edição: 0pp (sem API)</div>
+    <div class="accent-bar"></div>
+  </div>
+  <div class="preset-card" data-preset="alvo" onclick="setPreset('alvo',this)">
+    <div class="preset-icon">⚡</div>
+    <div class="preset-label">Alvo (com integrações)</div>
+    <div class="preset-value" id="preset-pct-alvo">87%</div>
+    <div class="preset-sub">3 integrações no ar · Visualização + Edição desbloqueadas</div>
+    <div class="accent-bar" style="background:var(--green)"></div>
+  </div>
+</div>
+
+
+
+<div class="section-header">
+
+<!-- Breakdown visual do teto -->
+<div class="breakdown-wrap" id="breakdown-box" style="margin-top:1.25rem">
+  <div class="breakdown-title">Como chegamos a <span id="bd-pct">—</span></div>
+  <div id="bd-rows"></div>
+  <div class="bd-total-row" id="bd-total-row">
+    <div class="bd-total-label">Potencial de automação</div>
+    <div></div><div></div><div class="bd-op">=</div>
+    <div class="bd-contrib">
+      <div class="bd-mini-bar-wrap"><div class="bd-mini-bar bd-total-bar-fill" style="background:var(--brand)"></div></div>
+      <div class="bd-total-pct">—</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title" style="font-size:1.15rem">Composição por natureza da demanda</div>
+<div class="section-rule"></div>
+</div>
+<div class="class-grid">
+<div class="class-card" style="border-top-color:#C88D6C">
+<div class="cname">🟢 Conteúdo</div>
+<div class="cnum" style="color:#C88D6C">65%</div>
+<div class="cret">229 tickets · IDS — resolve com base de conhecimento</div>
+</div><div class="class-card" style="border-top-color:#3B82F6">
+<div class="cname">🔵 Visualização</div>
+<div class="cnum" style="color:#3B82F6">22%</div>
+<div class="cret">76 tickets · consulta read-only — paliativo → agêntico</div>
+</div><div class="class-card" style="border-top-color:#FF8C42">
+<div class="cname">🟠 Edição</div>
+<div class="cnum" style="color:#FF8C42">13%</div>
+<div class="cret">46 tickets · escrita/alteração — requer API para automatizar</div>
+</div><div class="class-card" style="border-top-color:#8B5CF6">
+<div class="cname">🟣 Escalonado N3</div>
+<div class="cnum" style="color:#8B5CF6">1%</div>
+<div class="cret">2 tickets · humano sempre</div>
+</div>
+</div>
+
+
+</div>
+</div><div id="composicao" class="tab-content">
+<div class="section-header">
+<div class="section-title">Composição da base de suporte</div>
+<div class="section-subtitle">25 temas (25 tópicos) · 353 tickets úteis · clique num tema pra ver detalhes e exemplos reais</div>
+<div class="section-rule"></div>
+</div>
+<div class="comp-section">
+<div class="comp-row" data-tagidx="0" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(0)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Devoluções, Reembolsos e Status de Pedidos</span>
+<span class="desc">Clientes solicitam informações sobre prazos de reembolso após devolução aprovada, status de pedidos de troca, rastreamento de pedidos e confirmação de estorno — tickets de acompanhamento pós-compra que dependem do histórico do pedido.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:100.0%;background:#C88D6C"><span>171 tickets</span></div></div>
+<div class="bar-pct">48.4%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Clientes solicitam informações sobre prazos de reembolso após devolução aprovada, status de pedidos de troca, rastreamento de pedidos e confirmação de estorno — tickets de acompanhamento pós-compra que dependem do histórico do pedido.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<p style="color:var(--gray);font-size:0.78rem">Sem amostra disponível para este tema.</p>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="1" data-classif="visualizacao">
+<div class="comp-head" onclick="toggleTheme(1)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Consulta de Pedidos</span>
+<span class="desc">Cliente deseja acessar e consultar informações sobre seus pedidos vinculados ao CPF, incluindo status e detalhes.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:33.3%;background:#3B82F6"><span>57 tickets</span></div></div>
+<div class="bar-pct">16.2%</div>
+<span class="class-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Consulta de Pedidos</span></div>
+<span class="tag-state dia1" data-tagstate="1">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente deseja acessar e consultar informações sobre seus pedidos vinculados ao CPF, incluindo status e detalhes.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de consulta) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Consultar informações sobre pedidos associados a um CPF específico</div><div class="msg-bubble agent">Agente iniciou processo de verificação de pedidos no CPF fornecido</div></div><div class="sample-card"><div class="msg-bubble">Consultar informações sobre pedidos associados a um CPF específico</div><div class="msg-bubble agent">Agente iniciou processo de verificação de pedidos no CPF fornecido</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="2" data-classif="edicao">
+<div class="comp-head" onclick="toggleTheme(2)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Alteração e Troca de Pedidos</span>
+<span class="desc">Cliente demanda modificação, troca ou devolução de itens já pedidos ou recebidos (tamanho, modelo, defeito, medidas incorretas), exigindo execução de ação no sistema de pedidos.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:14.0%;background:#FF8C42"><span>24 tickets</span></div></div>
+<div class="bar-pct">6.8%</div>
+<span class="class-badge edicao">🟠 Edição</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Gestão de Pedidos</span></div>
+<span class="tag-state dia1" data-tagstate="2">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente demanda modificação, troca ou devolução de itens já pedidos ou recebidos (tamanho, modelo, defeito, medidas incorretas), exigindo execução de ação no sistema de pedidos.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de escrita) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">É possível adicionar um item a um pedido já realizado?</div><div class="msg-bubble agent">Sim, é possível incluir itens em um pedido! [COMPLETAR: informar o prazo máximo para adicionar itens (ex: antes do pedido ser separado/despachado), o método para solicitar (ex: responder no chat, enviar email, etc.), e se há alguma restrição]. Recomendamos fazer isso o quanto antes para garantir que o item seja incluído antes do envio.</div></div><div class="sample-card"><div class="msg-bubble">Como faço para trocar o tamanho de um produto comprado no TikTok Shop?</div><div class="msg-bubble agent">Para trocar o tamanho de um produto comprado no TikTok Shop, siga os passos:
+
+1. Acesse seu pedido na seção &#x27;Meus Pedidos&#x27; no app ou site do TikTok Shop
+2. Localize o produto que deseja trocar e toque em &#x27;Detalhes do Pedido&#x27;
+3. Selecione a opção &#x27;Devolver ou Trocar&#x27;
+4. Escolha &#x27;Trocar por outro tamanho&#x27; como motivo
+5. Selecione o novo tamanho desejado
+6. Con</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="3" data-classif="edicao">
+<div class="comp-head" onclick="toggleTheme(3)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Corrigir dados de endereço e cadastro</span>
+<span class="desc">Cliente solicita alteração ou correção de informações cadastrais e de endereço (CEP, apartamento, bloco, complemento) em sua conta ou pedido já realizado.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:11.7%;background:#FF8C42"><span>20 tickets</span></div></div>
+<div class="bar-pct">5.7%</div>
+<span class="class-badge edicao">🟠 Edição</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Cadastro do Cliente</span></div>
+<span class="tag-state dia1" data-tagstate="3">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente solicita alteração ou correção de informações cadastrais e de endereço (CEP, apartamento, bloco, complemento) em sua conta ou pedido já realizado.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de escrita) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Como adicionar ou corrigir informações de apartamento e bloco no endereço de entrega após fazer o pedido?</div><div class="msg-bubble agent">Se você esqueceu de incluir informações importantes como número do apartamento ou bloco no seu endereço de entrega, você pode [COMPLETAR - especificar o processo: editar no perfil, entrar em contato com suporte, acessar detalhes do pedido, etc.]. É importante fazer essa correção o quanto antes para garantir que seu pedido seja entregue no endereço correto. P</div></div><div class="sample-card"><div class="msg-bubble">Como corrijo informações cadastrais ou dados dos meus pedidos?</div><div class="msg-bubble agent">Para corrigir informações cadastrais ou dados associados aos seus pedidos, siga os passos:
+
+1. **Acesse sua conta** em [COMPLETAR - plataforma/app]
+2. **Vá para &#x27;Meus Pedidos&#x27;** e selecione o pedido que deseja corrigir
+3. **Identifique o campo** que precisa ser alterado (endereço, telefone, dados pessoais, etc.)
+4. **Clique em &#x27;Editar&#x27;** ou &#x27;Alterar dados&#x27;
+5</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="4" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(4)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Aplicação de cupons e cashback</span>
+<span class="desc">Cliente busca orientação sobre como usar cupons, vouchers e cashback no checkout e em promoções.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:11.7%;background:#C88D6C"><span>20 tickets</span></div></div>
+<div class="bar-pct">5.7%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente busca orientação sobre como usar cupons, vouchers e cashback no checkout e em promoções.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Como aplicar um cupom de vendedora no checkout?</div><div class="msg-bubble agent">Para aplicar um cupom de vendedora no checkout, siga estes passos:
+
+1. Prossiga normalmente até a etapa de pagamento/revisão do pedido
+2. Procure pelo campo &quot;Cupom de desconto&quot;, &quot;Código promocional&quot; ou &quot;Cupom de vendedora&quot;
+3. Digite ou cole o código do cupom fornecido pela vendedora
+4. Clique em &quot;Aplicar&quot; ou &quot;Validar cupom&quot;
+5. O desconto será calculado autom</div></div><div class="sample-card"><div class="msg-bubble">Como usar meu cashback para obter desconto em compras?</div><div class="msg-bubble agent">Você pode usar seu saldo de cashback como desconto em suas compras. O valor disponível será automaticamente aplicado no carrinho quando você for finalizar a compra no site, sem necessidade de inserir cupons ou códigos. O desconto aparecerá de forma automática antes da confirmação do pedido. Verifique seu saldo de cashback disponível na sua conta para saber q</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="5" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(5)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Disponibilidade de Produtos e Estoque</span>
+<span class="desc">Clientes consultam disponibilidade de produtos específicos (biquínis, calcinhas, tops) em tamanhos e cores determinados, verificando quando itens sem estoque voltarão a estar disponíveis.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:6.4%;background:#C88D6C"><span>11 tickets</span></div></div>
+<div class="bar-pct">3.1%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Clientes consultam disponibilidade de produtos específicos (biquínis, calcinhas, tops) em tamanhos e cores determinados, verificando quando itens sem estoque voltarão a estar disponíveis.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<p style="color:var(--gray);font-size:0.78rem">Sem amostra disponível para este tema.</p>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="6" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(6)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Avaliação de produto ou serviço</span>
+<span class="desc">Cliente busca instruções sobre como realizar uma avaliação ou preencher formulário de review no sistema.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:4.7%;background:#C88D6C"><span>8 tickets</span></div></div>
+<div class="bar-pct">2.3%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente busca instruções sobre como realizar uma avaliação ou preencher formulário de review no sistema.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Como faço para avaliar um produto ou serviço?</div><div class="msg-bubble agent">Para avaliar um produto ou serviço, acesse o formulário de avaliação disponível em [COMPLETAR - descrever onde encontrar o link ou como acessar]. O formulário permite que você compartilhe sua experiência e feedback, ajudando a melhorar nossos serviços. Você pode [COMPLETAR - descrever o que preencher no formulário, quantas questões há, quanto tempo leva, etc</div></div><div class="sample-card"><div class="msg-bubble">Como faço para avaliar ou preencher uma avaliação VS?</div><div class="msg-bubble agent">Para realizar uma avaliação VS, acesse o formulário através do link: https://airtable.com/appDyjWfcfwoi3c9v/pag6g1ylIxdm1CVkb/form
+
+No formulário você poderá:
+- [COMPLETAR: descrever os campos principais do formulário]
+- [COMPLETAR: explicar o que significa VS e para que serve]
+- [COMPLETAR: informar prazos ou frequência de avaliações]
+
+Caso tenha dúvidas no</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="7" data-classif="visualizacao">
+<div class="comp-head" onclick="toggleTheme(7)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Confirmação e Status de Transações</span>
+<span class="desc">Cliente consulta andamento ou confirmação de operações financeiras e logísticas específicas (pagamentos, estornos, devoluções, recebimentos).</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:3.5%;background:#3B82F6"><span>6 tickets</span></div></div>
+<div class="bar-pct">1.7%</div>
+<span class="class-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Consulta de Pedidos</span></div>
+<span class="tag-state dia1" data-tagstate="7">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente consulta andamento ou confirmação de operações financeiras e logísticas específicas (pagamentos, estornos, devoluções, recebimentos).</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de consulta) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Confirmar os itens que foram enviados para troca/devolução e processar a devolução</div><div class="msg-bubble agent">O agente pediu ao cliente para confirmar os itens da troca/devolução e prometeu fazer a devolução assim que possível</div></div><div class="sample-card"><div class="msg-bubble">Confirmação de recebimento de itens que foram enviados</div><div class="msg-bubble agent">O agente pediu para o usuário confirmar quais itens foram enviados, sem fornecer informação útil</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="8" data-classif="visualizacao">
+<div class="comp-head" onclick="toggleTheme(8)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Reposição e Disponibilidade de Estoque</span>
+<span class="desc">Cliente quer consultar se um produto fora de estoque será reposto, quando volta e prazos de reabastecimento — informações que variam por produto e dependem de dados vigentes no sistema.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:3.5%;background:#3B82F6"><span>6 tickets</span></div></div>
+<div class="bar-pct">1.7%</div>
+<span class="class-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Consulta de Pedidos</span></div>
+<span class="tag-state dia1" data-tagstate="8">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente quer consultar se um produto fora de estoque será reposto, quando volta e prazos de reabastecimento — informações que variam por produto e dependem de dados vigentes no sistema.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de consulta) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Como faço para saber quando um produto fora de estoque será reposto? É possível reservar um produto antes que acabe?</div><div class="msg-bubble agent">Para produtos que estão temporariamente fora de estoque, infelizmente não podemos fornecer uma data exata de reposição, pois isso depende de fatores como fornecimento e demanda. Recomendamos:
+
+1. **Acompanhar o status do pedido**: Você receberá notificação assim que o item voltar ao estoque.
+2. **Reservar alternativas**: Se deseja garantir um tamanho ou mode</div></div><div class="sample-card"><div class="msg-bubble">Como faço para saber se um produto fora de estoque será reposto? Qual é o prazo de entrega para garantir que chegue em uma data específica?</div><div class="msg-bubble agent">Se um produto está temporariamente fora de estoque, você pode: 1) Verificar a data estimada de reposição no site do produto (quando disponível); 2) Contatar nosso atendimento para confirmar se há previsão de reposição; 3) Solicitar notificação quando o item voltar ao estoque. Para garantir entrega em uma data específica, recomendamos verificar o prazo de ent</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="9" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(9)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Processo de compra e pedidos</span>
+<span class="desc">Dúvidas sobre como realizar uma compra, localizar códigos de produtos e procedimentos padrão do fluxo de pedido.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:2.9%;background:#C88D6C"><span>5 tickets</span></div></div>
+<div class="bar-pct">1.4%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Dúvidas sobre como realizar uma compra, localizar códigos de produtos e procedimentos padrão do fluxo de pedido.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Como proceder quando não encontro o código do produto para adicionar no pedido?</div><div class="msg-bubble agent">Se você não conseguir localizar o código do produto para adicionar ao seu pedido, siga estas orientações:
+
+1. **Verifique a etiqueta ou nota fiscal** - O código geralmente está na etiqueta interna da peça ou na documentação de compra
+2. **Descreva o produto em detalhes** - Informe a cor, tamanho, modelo e tipo de peça (ex: &#x27;Calcinha de regulagem Sun Kiss, ta</div></div><div class="sample-card"><div class="msg-bubble">Como faço para comprar produtos?</div><div class="msg-bubble agent">Para realizar uma compra em nossa loja, siga os passos abaixo:
+
+1. **Navegue pelo catálogo**: Explore nossos produtos e categorias disponíveis
+2. **Selecione o produto**: Clique no produto desejado para ver detalhes, preço e opções
+3. **Escolha quantidade e variações**: Selecione o tamanho, cor ou outras opções disponíveis
+4. **Adicione ao carrinho**: Clique</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="10" data-classif="visualizacao">
+<div class="comp-head" onclick="toggleTheme(10)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Chave Pix e Pagamento</span>
+<span class="desc">Cliente precisa consultar ou acessar sua chave Pix gerada no sistema, seja para compartilhar com terceiros ou confirmar após pagamento realizado.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:2.3%;background:#3B82F6"><span>4 tickets</span></div></div>
+<div class="bar-pct">1.1%</div>
+<span class="class-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Consulta de Pedidos</span></div>
+<span class="tag-state dia1" data-tagstate="10">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente precisa consultar ou acessar sua chave Pix gerada no sistema, seja para compartilhar com terceiros ou confirmar após pagamento realizado.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de consulta) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Como visualizar ou receber minha chave Pix?</div><div class="msg-bubble agent">Sua chave Pix é um identificador único que permite receber transferências. Para visualizar sua chave Pix:
+
+1. Acesse [COMPLETAR: app/plataforma]
+2. Navegue até a seção &#x27;Pix&#x27; ou &#x27;Receber&#x27; [COMPLETAR: caminho exato]
+3. Localize a opção &#x27;Minhas Chaves&#x27; ou &#x27;Chave Pix&#x27;
+4. Sua chave será exibida em formato de:
+   - Chave aleatória (sequência de números e letras)
+ </div></div><div class="sample-card"><div class="msg-bubble">Como faço para receber uma chave Pix ou acessar minha chave Pix para compartilhar com outros usuários?</div><div class="msg-bubble agent">Sua chave Pix é um código único que permite que outras pessoas lhe enviem dinheiro. Você pode compartilhá-la de duas formas:
+
+1. **Chave Pix Copia e Cola**: Um código QR dinâmico que pode ser copiado e compartilhado via mensagem ou email. Basta copiar o código completo e compartilhá-lo com quem deseja enviar valores para você.
+
+2. **Onde encontrar sua chave </div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="11" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(11)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Problemas e Reclamações com Pedidos</span>
+<span class="desc">Clientes relatam problemas com pedidos recebidos — defeitos, itens incorretos, pedidos não finalizados ou solicitações de compensação/brinde por falhas na experiência de compra.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:2.3%;background:#C88D6C"><span>4 tickets</span></div></div>
+<div class="bar-pct">1.1%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Clientes relatam problemas com pedidos recebidos — defeitos, itens incorretos, pedidos não finalizados ou solicitações de compensação/brinde por falhas na experiência de compra.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<p style="color:var(--gray);font-size:0.78rem">Sem amostra disponível para este tema.</p>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="12" data-classif="visualizacao">
+<div class="comp-head" onclick="toggleTheme(12)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Atendimento e rastreamento de pedidos</span>
+<span class="desc">Cliente solicita informações sobre horário de atendimento e consulta de status/rastreamento do pedido.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:1.8%;background:#3B82F6"><span>3 tickets</span></div></div>
+<div class="bar-pct">0.9%</div>
+<span class="class-badge visualizacao">🔵 Visualização</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Consulta de Pedidos</span></div>
+<span class="tag-state dia1" data-tagstate="12">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente solicita informações sobre horário de atendimento e consulta de status/rastreamento do pedido.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de consulta) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Qual é o horário de atendimento da Versiani Swim e como posso falar com um atendente?</div><div class="msg-bubble agent">O horário de atendimento da Versiani Swim é de segunda-feira a sexta-feira, de 09:00 às 17:30. Se você entrou em contato fora desse horário, nossas atendentes não estão disponíveis no momento. Você pode aguardar até o próximo horário disponível para que possamos atendê-lo, ou deixar sua mensagem que entraremos em contato assim que possível. Para agilizar, in</div></div><div class="sample-card"><div class="msg-bubble">Como posso acompanhar meu pedido na Versiani Swim?</div><div class="msg-bubble agent">Você pode acompanhar seu pedido das seguintes formas:
+
+1. **Por Email**: Procure pelo email de confirmação do seu pedido. Ele contém um link ou número de rastreamento para acompanhar em tempo real.
+
+2. **Direto no site**: [COMPLETAR - insira instruções sobre como acessar a seção &#x27;Meus Pedidos&#x27; ou similar]
+
+3. **Pelo atendimento direto**: Entre em contato con</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="13" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(13)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Informações de Produto</span>
+<span class="desc">Cliente consulta especificações, características, funcionalidades ou disponibilidade de produtos (vestuário/moda).</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:1.2%;background:#C88D6C"><span>2 tickets</span></div></div>
+<div class="bar-pct">0.6%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente consulta especificações, características, funcionalidades ou disponibilidade de produtos (vestuário/moda).</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Dúvida sobre especificações, características, disponibilidade ou funcionalidades do produto Macacão Fitness Decote Costas Preto</div></div><div class="sample-card"><div class="msg-bubble">Dúvida sobre características, funcionalidades ou informações do produto Calcinha Fita Pérola</div><div class="msg-bubble agent">O agente não forneceu resposta, apenas confirmou disponibilidade para ajudar</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="14" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(14)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Disponibilidade e funcionamento</span>
+<span class="desc">Cliente questiona horários de operação e status de disponibilidade do serviço.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:1.2%;background:#C88D6C"><span>2 tickets</span></div></div>
+<div class="bar-pct">0.6%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente questiona horários de operação e status de disponibilidade do serviço.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">O serviço funciona aos sábados?</div><div class="msg-bubble agent">Sim, nosso serviço está disponível aos sábados. [COMPLETAR: informar horários específicos de funcionamento no sábado, se houver restrições de horário, ou confirmar disponibilidade integral].</div></div><div class="sample-card"><div class="msg-bubble">O site está fora do ar. Quando voltará a funcionar?</div><div class="msg-bubble agent">Desculpe pelos transtornos! Nosso site está temporariamente indisponível para [COMPLETAR: manutenção/atualizações]. Estamos trabalhando para que tudo volte ao normal em breve. [COMPLETAR: Tempo estimado/hora prevista, se disponível]. Enquanto isso, você pode entrar em contato conosco através do atendimento para ajuda com pedidos ou dúvidas. Obrigada pela pac</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="15" data-classif="edicao">
+<div class="comp-head" onclick="toggleTheme(15)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Alteração de endereço de entrega</span>
+<span class="desc">Cliente solicita mudança da torre e apartamento de entrega de um pedido já registrado no sistema.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#FF8C42"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge edicao">🟠 Edição</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Gestão de Pedidos</span></div>
+<span class="tag-state dia1" data-tagstate="15">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente solicita mudança da torre e apartamento de entrega de um pedido já registrado no sistema.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de escrita) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">1) Alterar a torre de entrega do pedido de Torre não especificada para Torre 3, apartamento 48. 2) Propor uma parceria de influenciador/marca com a empresa.</div><div class="msg-bubble agent">Saudação genérica sem resposta às solicitações (&#x27;Oiii Renata! Tudo bem??&#x27;)</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="16" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(16)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">O que é AppMax</span>
+<span class="desc">Cliente busca entender a definição, propósito e funcionalidades gerais do produto AppMax.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#C88D6C"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente busca entender a definição, propósito e funcionalidades gerais do produto AppMax.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">O que é o AppMax e para que serve?</div><div class="msg-bubble agent">O AppMax é [COMPLETAR: descrição do produto/serviço - ex: uma plataforma de gerenciamento de aplicativos / um sistema de otimização de desempenho / uma ferramenta de análise de dados]. Ele permite que você [COMPLETAR: principais funcionalidades e benefícios]. Com o AppMax, é possível [COMPLETAR: casos de uso principais].</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="17" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(17)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Prazo e motivos de demora</span>
+<span class="desc">Cliente solicita informação sobre o tempo estimado de um processo/serviço e as possíveis causas de atrasos — resposta padrão e idêntica para todos.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#C88D6C"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente solicita informação sobre o tempo estimado de um processo/serviço e as possíveis causas de atrasos — resposta padrão e idêntica para todos.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Qual é o prazo esperado para [COMPLETAR - nome do processo/serviço] e por que pode haver demora?</div><div class="msg-bubble agent">O prazo para [COMPLETAR - nome do processo/serviço] é geralmente de [COMPLETAR - X dias úteis/horas]. A demora pode ocorrer devido a [COMPLETAR - fatores como volume de requisições, processos internos, verificações necessárias]. Você pode acompanhar o status do seu pedido em [COMPLETAR - onde/como acompanhar]. Se tiver dúvidas sobre o prazo específico do seu</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="18" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(18)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Tamanhos e Correspondências</span>
+<span class="desc">Cliente solicita informações sobre a gama de tamanhos disponíveis e como funciona o sistema de correspondência de medidas.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#C88D6C"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente solicita informações sobre a gama de tamanhos disponíveis e como funciona o sistema de correspondência de medidas.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Qual é o menor tamanho disponível em peças de vestuário? Como são as correspondências de tamanho?</div><div class="msg-bubble agent">O menor tamanho disponível em nossa loja é o tamanho P, que corresponde aos números 34/36. Se você está procurando por um tamanho menor, recomendamos entrar em contato com nosso atendimento para verificar disponibilidade em outros produtos ou linhas específicas. Para consultar a disponibilidade de um produto em particular em uma loja física, você também pode</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="19" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(19)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Segurança e melhor prática</span>
+<span class="desc">Cliente busca orientação sobre qual é a forma mais segura ou recomendada de realizar uma ação, sem necessidade de alterar dados pessoais ou consultar status individual.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#C88D6C"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente busca orientação sobre qual é a forma mais segura ou recomendada de realizar uma ação, sem necessidade de alterar dados pessoais ou consultar status individual.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">O usuário está questionando se algo fica mais seguro e se seria melhor fazer de uma forma específica (possivelmente relacionada a endereço ou configuração de entrega/localização)</div><div class="msg-bubble agent">O agente perguntou qual endereço o usuário tinha interesse, não respondendo à dúvida sobre segurança</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="20" data-classif="n3">
+<div class="comp-head" onclick="toggleTheme(20)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Contato com agente específico</span>
+<span class="desc">Cliente solicita falar com um agente humano nomeado ou departamento específico, demanda que exige roteamento e escalação para atendimento personalizado.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#8B5CF6"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>5%</b></span><span class="ret-stat alvo">alvo <b>15%</b></span></div>
+<span class="tag-state dia1" data-tagstate="20">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente solicita falar com um agente humano nomeado ou departamento específico, demanda que exige roteamento e escalação para atendimento personalizado.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>5%</b> → potencial no alvo <b>15%</b>.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Falar com a Vi (presumivelmente um agente humano, assistente virtual nomeado &#x27;Vi&#x27;, ou departamento específico)</div><div class="msg-bubble agent">O agente não atendeu a solicitação. Em vez disso, ofereceu ajuda sobre dúvidas de cupons e finalização de pedido via WhatsApp.</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="21" data-classif="n3">
+<div class="comp-head" onclick="toggleTheme(21)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Problemas técnicos e validação</span>
+<span class="desc">Cliente relata erro técnico (documento não abre) e solicita validação de terceiro — exigem investigação caso a caso e ação além do FAQ.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#8B5CF6"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge n3">🟣 Escalonado N3</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>5%</b></span><span class="ret-stat alvo">alvo <b>15%</b></span></div>
+<span class="tag-state dia1" data-tagstate="21">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente relata erro técnico (documento não abre) e solicita validação de terceiro — exigem investigação caso a caso e ação além do FAQ.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>5%</b> → potencial no alvo <b>15%</b>.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Por que o documento de declaração não abre? Como validar se uma transportadora é legítima?</div><div class="msg-bubble agent">A declaração que não abre pode estar em um formato incompatível com seu navegador ou dispositivo. Tente:
+
+1. **Atualizar seu navegador** para a versão mais recente
+2. **Limpar cache e cookies** do navegador
+3. **Tentar em outro navegador** (Chrome, Firefox, Safari, Edge)
+4. **Verificar se o arquivo baixou** corretamente
+5. **Usar um leitor de PDF** apropriad</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="22" data-classif="edicao">
+<div class="comp-head" onclick="toggleTheme(22)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Brinde não recebido</span>
+<span class="desc">Cliente não recebeu o brinde (pincel) prometido em promoção e precisa que a compra seja ajustada ou o brinde seja enviado.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#FF8C42"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge edicao">🟠 Edição</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>0%</b> <small>(sem API)</small></span><span class="ret-stat alvo">alvo <b>65%</b></span></div>
+<div class="api-req-row"><span class="api-req-badge">🔗 API de Gestão de Pedidos</span></div>
+<span class="tag-state dia1" data-tagstate="22">no lançamento</span>
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente não recebeu o brinde (pincel) prometido em promoção e precisa que a compra seja ajustada ou o brinde seja enviado.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · <b>0%</b> no lançamento (sem API de escrita) · <b>65%</b> com API no ar.</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Não recebi o brinde (pincel) que deveria vir com minha compra de 3 produtos conforme promoção anunciada pela Gabriela</div><div class="msg-bubble agent">Solicitação de CPF para identificação do cliente e acesso aos pedidos</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="23" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(23)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Agendamento de consulta</span>
+<span class="desc">Cliente solicita informações sobre o processo e passos para agendar uma consulta com profissional específico.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#C88D6C"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente solicita informações sobre o processo e passos para agendar uma consulta com profissional específico.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Qual é o processo para agendar uma consulta com a Dra. Mylena Rodrigues?</div><div class="msg-bubble agent">Para agendar uma consulta com a Dra. Mylena Rodrigues, siga os passos:
+
+1. **Informações necessárias**: Tenha à mão seu nome completo e o motivo da consulta (ex: avaliação para harmonização orofacial ou avaliação odontológica).
+
+2. **Canais de agendamento**: [COMPLETAR - especificar se é por WhatsApp, telefone, site, etc.]
+
+3. **Tempo de resposta**: Geralmen</div></div>
+</div>
+</div>
+</div>
+</div><div class="comp-row" data-tagidx="24" data-classif="conteudo">
+<div class="comp-head" onclick="toggleTheme(24)">
+<div class="comp-caret">▶</div>
+<div class="comp-bar-label">
+<span class="name">Programa de revendedora Elite</span>
+<span class="desc">Cliente solicita informações sobre funcionamento, benefícios e processo de adesão ao programa de revendedora de semijoias Elite.</span>
+</div>
+<div class="comp-right">
+<div class="comp-meta-row">
+<div class="bar-track"><div class="bar-fill" style="width:0.6%;background:#C88D6C"><span>1 tickets</span></div></div>
+<div class="bar-pct">0.3%</div>
+<span class="class-badge conteudo">🟢 Conteúdo</span>
+</div>
+<div class="comp-meta-row">
+<div class="ret-pair"><span class="ret-stat">lançamento <b>100%</b></span></div>
+
+</div>
+
+</div>
+</div>
+<div class="comp-detail">
+<div class="detail-grid">
+<div class="detail-block">
+<h5>O que é este tema</h5>
+<p>Cliente solicita informações sobre funcionamento, benefícios e processo de adesão ao programa de revendedora de semijoias Elite.</p>
+
+<h5>Mecanismo &amp; retenção</h5>
+<p><b>Ids</b> · retenção no lançamento <b>100%</b> (sem gap — IDS resolve direto).</p>
+
+<div class="score-chips"><span class="score-chip">Determinismo <b>5</b>/10</span><span class="score-chip">Complexidade <b>5</b>/10</span><span class="score-chip">Risco <b>5</b>/10</span></div>
+
+
+</div>
+<div class="detail-block">
+<h5>Exemplos reais (PII removida)</h5>
+<div class="sample-card"><div class="msg-bubble">Como funciona o programa de revendedora de semijoias Elite? Quais são os benefícios e como começo?</div><div class="msg-bubble agent">Na Elite Semijoias, você pode trabalhar como revendedora e ter acesso a:
+
+✨ **Benefícios principais:**
+- Suporte diário do time Elite
+- Cashback em suas vendas
+- Plano de carreira estruturado
+- Campanhas prontas que geram vendas
+- Produtos de qualidade com curadoria e garantia
+- Comunidade de mulheres empreendedoras
+
+📋 **Como começar:**
+[COMPLETAR: Descrever</div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div id="mapa" class="tab-content">
+<div class="section-header">
+<div class="section-title">Mapa de Integrações</div>
+<div class="section-subtitle">3 integrações inferidas · 3 bloqueam o teto alvo · 29pp travados · marque o estado real de cada uma</div>
+<div class="section-rule"></div>
+</div>
+<div class="mapa-ctx-bar">
+<div class="mapa-ctx-stat">
+<div class="cv" style="color:var(--brand)">3</div>
+<div class="cl">Integrações mapeadas</div>
+</div>
+<div class="mapa-ctx-divider"></div>
+<div class="mapa-ctx-stat">
+<div class="cv" style="color:var(--amber)">3</div>
+<div class="cl">Bloqueiam o teto alvo</div>
+</div>
+<div class="mapa-ctx-divider"></div>
+<div class="mapa-ctx-stat">
+<div class="cv" style="color:var(--amber)">26pp</div>
+<div class="cl">Teto travado (bloqueantes)</div>
+</div>
+<div class="mapa-ctx-divider"></div>
+<div class="mapa-ctx-desc"><b>Como funciona:</b> cada integração conecta a ClaudIA a um sistema seu (leitura ou escrita). Quando você marca uma integração como <b>No ar</b>, o teto projetado sobe — mas só quando <em>todas</em> as integrações de um tema estiverem ativas. Marque o estado real de cada uma e veja o impacto em tempo real.</div>
+</div>
+
+
+<div class="map-viewtoggle">
+<button class="active" onclick="setMapView('grafo',this)">🕸️ Grafo</button>
+<button onclick="setMapView('lista',this)">☰ Lista detalhada</button>
+</div>
+
+<div id="map-grafo">
+<div class="graph-wrap">
+<div class="graph-legend">
+<span><span class="lg-dot" style="background:var(--ch-orange);opacity:0.25;border:2px solid var(--ch-orange)"></span>Edição (escrita)</span>
+<span><span class="lg-dot" style="background:white;border:2px solid var(--ch-orange)"></span>Integração write · A validar</span>
+<span><span class="lg-dot" style="background:var(--amber)"></span>Em construção</span>
+<span><span class="lg-dot" style="background:var(--green)"></span>No ar — teto sobe</span>
+</div>
+<svg class="graph-svg" viewBox="0 0 700 530" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- ── Edges ── -->
+  <!-- Visualização → api-consulta-pedidos -->
+  <line class="gedge" data-theme="vis-t0" data-integ="api-consulta-pedidos" x1="221" y1="42" x2="570" y2="150"/>
+  <line class="gedge" data-theme="vis-t1" data-integ="api-consulta-pedidos" x1="221" y1="97" x2="570" y2="150"/>
+  <line class="gedge" data-theme="vis-t2" data-integ="api-consulta-pedidos" x1="221" y1="152" x2="570" y2="150"/>
+  <line class="gedge" data-theme="vis-t3" data-integ="api-consulta-pedidos" x1="221" y1="207" x2="570" y2="150"/>
+  <line class="gedge" data-theme="vis-t4" data-integ="api-consulta-pedidos" x1="221" y1="252" x2="570" y2="150"/>
+  <!-- Edição → api-gestao-pedidos -->
+  <line class="gedge" data-theme="edi-t0" data-integ="api-gestao-pedidos" x1="221" y1="332" x2="570" y2="430"/>
+  <line class="gedge" data-theme="edi-t2" data-integ="api-gestao-pedidos" x1="221" y1="432" x2="570" y2="430"/>
+  <line class="gedge" data-theme="edi-t3" data-integ="api-gestao-pedidos" x1="221" y1="477" x2="570" y2="430"/>
+  <!-- Edição → api-cadastro-cliente -->
+  <line class="gedge" data-theme="edi-t1" data-integ="api-cadastro-cliente" x1="221" y1="387" x2="570" y2="345"/>
+
+  <!-- ── VISUALIZAÇÃO THEMES (blue) ── -->
+  <g class="gnode gth" id="gth-v0" data-theme="vis-t0" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="22" width="210" height="40" rx="7" stroke="var(--blue)" fill="white" stroke-width="2"/>
+    <text x="18" y="39" font-size="11" font-weight="600" fill="var(--text)">Consulta de Pedidos</text>
+    <text class="sub" x="18" y="53">57 tickets · Visualização read</text>
+  </g>
+  <g class="gnode gth" id="gth-v1" data-theme="vis-t1" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="77" width="210" height="40" rx="7" stroke="var(--blue)" fill="white" stroke-width="2"/>
+    <text x="18" y="94" font-size="11" font-weight="600" fill="var(--text)">Status de Transações</text>
+    <text class="sub" x="18" y="108">6 tickets · Visualização read</text>
+  </g>
+  <g class="gnode gth" id="gth-v2" data-theme="vis-t2" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="132" width="210" height="40" rx="7" stroke="var(--blue)" fill="white" stroke-width="2"/>
+    <text x="18" y="149" font-size="11" font-weight="600" fill="var(--text)">Reposição e Estoque</text>
+    <text class="sub" x="18" y="163">6 tickets · Visualização read</text>
+  </g>
+  <g class="gnode gth" id="gth-v3" data-theme="vis-t3" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="187" width="210" height="40" rx="7" stroke="var(--blue)" fill="white" stroke-width="2"/>
+    <text x="18" y="204" font-size="11" font-weight="600" fill="var(--text)">Chave Pix e Pagamento</text>
+    <text class="sub" x="18" y="218">4 tickets · Visualização read</text>
+  </g>
+  <g class="gnode gth" id="gth-v4" data-theme="vis-t4" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="232" width="210" height="40" rx="7" stroke="var(--blue)" fill="white" stroke-width="2"/>
+    <text x="18" y="249" font-size="11" font-weight="600" fill="var(--text)">Rastreamento de pedidos</text>
+    <text class="sub" x="18" y="263">3 tickets · Visualização read</text>
+  </g>
+
+  <!-- Separator line -->
+  <line x1="10" y1="291" x2="220" y2="291" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="18" y="308" font-size="9.5" fill="#94A3B8" font-weight="600">EDIÇÃO (requer escrita)</text>
+
+  <!-- ── EDIÇÃO THEMES (orange) ── -->
+  <g class="gnode gth" id="gth-e0" data-theme="edi-t0" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="315" width="210" height="40" rx="7" stroke="var(--ch-orange)" fill="white" stroke-width="2"/>
+    <text x="18" y="332" font-size="11" font-weight="600" fill="var(--text)">Alteração e Troca de Pedidos</text>
+    <text class="sub" x="18" y="346">24 tickets · Edição write</text>
+  </g>
+  <g class="gnode gth" id="gth-e1" data-theme="edi-t1" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="370" width="210" height="40" rx="7" stroke="var(--ch-orange)" fill="white" stroke-width="2"/>
+    <text x="18" y="387" font-size="11" font-weight="600" fill="var(--text)">Corrigir dados de endereço</text>
+    <text class="sub" x="18" y="401">20 tickets · Edição write</text>
+  </g>
+  <g class="gnode gth" id="gth-e2" data-theme="edi-t2" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="415" width="210" height="40" rx="7" stroke="var(--ch-orange)" fill="white" stroke-width="2"/>
+    <text x="18" y="432" font-size="11" font-weight="600" fill="var(--text)">Alteração de endereço</text>
+    <text class="sub" x="18" y="446">1 ticket · Edição write</text>
+  </g>
+  <g class="gnode gth" id="gth-e3" data-theme="edi-t3" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <rect x="10" y="460" width="210" height="40" rx="7" stroke="var(--ch-orange)" fill="white" stroke-width="2"/>
+    <text x="18" y="477" font-size="11" font-weight="600" fill="var(--text)">Brinde não recebido</text>
+    <text class="sub" x="18" y="491">1 ticket · Edição write</text>
+  </g>
+
+  <!-- ── API NODES ── -->
+  <!-- api-consulta-pedidos (READ, blue) -->
+  <g class="gnode gin" id="gnode-api-consulta-pedidos" data-integ="api-consulta-pedidos"
+     onclick="cycleInteg('api-consulta-pedidos')" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <circle cx="615" cy="150" r="52" stroke="var(--blue)" stroke-width="2.5" fill="white"/>
+    <text x="615" y="136" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">API Consulta</text>
+    <text x="615" y="149" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">de Pedidos</text>
+    <text x="615" y="163" text-anchor="middle" font-size="9" fill="#3B82F6" font-weight="700">READ · Δ18.3pp</text>
+    <text x="615" y="176" text-anchor="middle" font-size="8.5" fill="#94A3B8">76 tickets</text>
+  </g>
+
+  <!-- api-cadastro-cliente (WRITE, orange) -->
+  <g class="gnode gin" id="gnode-api-cadastro-cliente" data-integ="api-cadastro-cliente"
+     onclick="cycleInteg('api-cadastro-cliente')" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <circle cx="615" cy="345" r="40" stroke="var(--ch-orange)" stroke-width="2.5" fill="white"/>
+    <text x="615" y="333" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">API Cadastro</text>
+    <text x="615" y="346" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">do Cliente</text>
+    <text x="615" y="359" text-anchor="middle" font-size="9" fill="var(--ch-orange)" font-weight="700">WRITE · Δ4.8pp</text>
+  </g>
+
+  <!-- api-gestao-pedidos (WRITE, orange) -->
+  <g class="gnode gin" id="gnode-api-gestao-pedidos" data-integ="api-gestao-pedidos"
+     onclick="cycleInteg('api-gestao-pedidos')" onmouseenter="hlNode(this)" onmouseleave="unhl()">
+    <circle cx="615" cy="430" r="40" stroke="var(--ch-orange)" stroke-width="2.5" fill="white"/>
+    <text x="615" y="418" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">API Gestão</text>
+    <text x="615" y="431" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">de Pedidos</text>
+    <text x="615" y="444" text-anchor="middle" font-size="9" fill="var(--ch-orange)" font-weight="700">WRITE · Δ6.3pp</text>
+  </g>
+
+  <text x="350" y="520" text-anchor="middle" font-size="10" fill="#94A3B8">Clique numa integração para ciclar: A validar → Em construção → No ar</text>
+</svg>
+</div>
+</div>
+
+<div id="map-lista" style="display:none">
+<div class="map-bulk">
+<span class="lbl">Marcar todas:</span>
+<button class="state-btn" onclick="bulkInteg(0)">A validar</button>
+<button class="state-btn" onclick="bulkInteg(1)">Em construção</button>
+<button class="state-btn" onclick="bulkInteg(2)">No ar (alvo)</button>
+</div>
+
+<div class="integ-card bloqueante">
+  <div class="integ-head">
+    <div>
+      <div class="integ-title">🔍 API de Consulta de Pedidos</div>
+      <div class="integ-sub">Read-only: status, rastreamento, transações — responde ao cliente com dados reais do pedido dele</div>
+    </div>
+    <div style="display:flex;gap:0.4rem;flex-shrink:0;flex-wrap:wrap">
+      <span class="op-badge read">READ</span>
+      <span class="crit-badge bloqueante">Bloqueante</span>
+    </div>
+  </div>
+  <div class="integ-meta">
+    <span><b>76</b> tickets impactados</span>
+    <span><b>Δ 18.3pp</b> no teto quando no ar</span>
+    <span><b>Fonte:</b> ERP / plataforma e-commerce</span>
+  </div>
+  <div class="integ-tags" style="margin-top:0.5rem">
+    <b>Temas:</b> <span class="t">Consulta de Pedidos</span><span class="t">Status de Transações</span><span class="t">Reposição de Estoque</span><span class="t">Chave Pix</span><span class="t">Rastreamento</span>
+  </div>
+  <div class="tri-state" data-integ="api-consulta-pedidos" style="display:flex;gap:0.4rem;margin-top:0.85rem">
+    <button data-s="0" onclick="setInteg('api-consulta-pedidos',0)" class="on0">A validar</button>
+    <button data-s="1" onclick="setInteg('api-consulta-pedidos',1)">Em construção</button>
+    <button data-s="2" onclick="setInteg('api-consulta-pedidos',2)">No ar ✓</button>
+  </div>
+</div>
+<div class="integ-card bloqueante">
+  <div class="integ-head">
+    <div>
+      <div class="integ-title">⚙️ API de Gestão de Pedidos</div>
+      <div class="integ-sub">Permite alterar e cancelar pedidos — desbloqueia troca de itens, endereço de entrega e brindes</div>
+    </div>
+    <div style="display:flex;gap:0.4rem;flex-shrink:0;flex-wrap:wrap">
+      <span class="op-badge write">WRITE</span>
+      <span class="crit-badge bloqueante">Bloqueante</span>
+    </div>
+  </div>
+  <div class="integ-meta">
+    <span><b>26</b> tickets impactados</span>
+    <span><b>Δ 6.3pp</b> no teto quando no ar</span>
+    <span><b>Fonte:</b> ERP / plataforma e-commerce</span>
+  </div>
+  <div class="integ-tags" style="margin-top:0.5rem">
+    <b>Temas:</b> <span class="t">Alteração e Troca de Pedidos</span><span class="t">Alteração de endereço de entrega</span><span class="t">Brinde não recebido</span>
+  </div>
+  <div class="tri-state" data-integ="api-gestao-pedidos" style="display:flex;gap:0.4rem;margin-top:0.85rem">
+    <button data-s="0" onclick="setInteg('api-gestao-pedidos',0)" class="on0">A validar</button>
+    <button data-s="1" onclick="setInteg('api-gestao-pedidos',1)">Em construção</button>
+    <button data-s="2" onclick="setInteg('api-gestao-pedidos',2)">No ar ✓</button>
+  </div>
+</div>
+<div class="integ-card bloqueante">
+  <div class="integ-head">
+    <div>
+      <div class="integ-title">⚙️ API de Cadastro do Cliente</div>
+      <div class="integ-sub">Leitura e escrita de dados cadastrais — nome, endereço, CPF, email</div>
+    </div>
+    <div style="display:flex;gap:0.4rem;flex-shrink:0;flex-wrap:wrap">
+      <span class="op-badge write">WRITE</span>
+      <span class="crit-badge bloqueante">Bloqueante</span>
+    </div>
+  </div>
+  <div class="integ-meta">
+    <span><b>20</b> tickets impactados</span>
+    <span><b>Δ 4.8pp</b> no teto quando no ar</span>
+    <span><b>Fonte:</b> CRM / plataforma e-commerce</span>
+  </div>
+  <div class="integ-tags" style="margin-top:0.5rem">
+    <b>Temas:</b> <span class="t">Corrigir dados de endereço e cadastro</span>
+  </div>
+  <div class="tri-state" data-integ="api-cadastro-cliente" style="display:flex;gap:0.4rem;margin-top:0.85rem">
+    <button data-s="0" onclick="setInteg('api-cadastro-cliente',0)" class="on0">A validar</button>
+    <button data-s="1" onclick="setInteg('api-cadastro-cliente',1)">Em construção</button>
+    <button data-s="2" onclick="setInteg('api-cadastro-cliente',2)">No ar ✓</button>
+  </div>
+</div>
+</div>
+</div>
+<div class="footer">Diagnóstico 3.0 · Versiani × Cloud Humans · Confidencial</div>
+</main><script id="data" type="application/json">{"client":"Versiani","total":353,"tetos":{"dia1":0.6487,"alvo":0.8734,"gap_pp":22.5},"faixaMin":0.7,"tags":[{"nome":"Devoluções, Reembolsos e Status de Pedidos","classe":"conteudo","tickets":171,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Consulta de Pedidos","classe":"visualizacao","tickets":57,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-consulta-pedidos"]},{"nome":"Alteração e Troca de Pedidos","classe":"edicao","tickets":24,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-gestao-pedidos"]},{"nome":"Corrigir dados de endereço e cadastro","classe":"edicao","tickets":20,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-cadastro-cliente"]},{"nome":"Aplicação de cupons e cashback","classe":"conteudo","tickets":20,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Disponibilidade de Produtos e Estoque","classe":"conteudo","tickets":11,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Avaliação de produto ou serviço","classe":"conteudo","tickets":8,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Confirmação e Status de Transações","classe":"visualizacao","tickets":6,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-consulta-pedidos"]},{"nome":"Reposição e Disponibilidade de Estoque","classe":"visualizacao","tickets":6,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-consulta-pedidos"]},{"nome":"Processo de compra e pedidos","classe":"conteudo","tickets":5,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Chave Pix e Pagamento","classe":"visualizacao","tickets":4,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-consulta-pedidos"]},{"nome":"Problemas e Reclamações com Pedidos","classe":"conteudo","tickets":4,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Atendimento e rastreamento de pedidos","classe":"visualizacao","tickets":3,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-consulta-pedidos"]},{"nome":"Informações de Produto","classe":"conteudo","tickets":2,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Disponibilidade e funcionamento","classe":"conteudo","tickets":2,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Alteração de endereço de entrega","classe":"edicao","tickets":1,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-gestao-pedidos"]},{"nome":"O que é AppMax","classe":"conteudo","tickets":1,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Prazo e motivos de demora","classe":"conteudo","tickets":1,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Tamanhos e Correspondências","classe":"conteudo","tickets":1,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Segurança e melhor prática","classe":"conteudo","tickets":1,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Contato com agente específico","classe":"escalonado_n3","tickets":1,"ret_dia1":0.0,"ret_alvo":0.0,"integracoes":[]},{"nome":"Problemas técnicos e validação","classe":"escalonado_n3","tickets":1,"ret_dia1":0.0,"ret_alvo":0.0,"integracoes":[]},{"nome":"Brinde não recebido","classe":"edicao","tickets":1,"ret_dia1":0.65,"ret_alvo":0.65,"integracoes":["api-gestao-pedidos"]},{"nome":"Agendamento de consulta","classe":"conteudo","tickets":1,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]},{"nome":"Programa de revendedora Elite","classe":"conteudo","tickets":1,"ret_dia1":1.0,"ret_alvo":1.0,"integracoes":[]}],"integracoes":[{"id":"api-consulta-pedidos","nome":"API de Consulta de Pedidos","descricao":"Acesso read-only ao status, rastreamento e transações de pedidos — desbloqueia respostas específicas por cliente","tipo":"read","fonte":"ERP / plataforma e-commerce (VTEX, Tiny, Bling)","tickets_impactados":76,"delta_pp":18.3,"criticidade":"alta"},{"id":"api-gestao-pedidos","nome":"API de Gestão de Pedidos","descricao":"Permite consultar, alterar e cancelar pedidos — desbloqueia alteração de itens, endereço e brindes","tipo":"write","fonte":"ERP / plataforma e-commerce (VTEX, Tiny, Bling)","tickets_impactados":26,"delta_pp":6.3,"criticidade":"alta"},{"id":"api-cadastro-cliente","nome":"API de Cadastro do Cliente","descricao":"Leitura e escrita de dados cadastrais — nome, endereço, CPF, email","tipo":"write","fonte":"CRM / plataforma e-commerce (VTEX, Shopify)","tickets_impactados":20,"delta_pp":4.8,"criticidade":"alta"}],"pricing_tiers":[[4999,3.89],[9999,3.68],[24999,3.31],[49999,2.61],[1000000000,2.42]]}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const TAGS = D.tags, INTEG = D.integracoes, TOTAL = D.total;
+// Tetos corrigidos: Edição sem API zera ret efetivo (não conta no teto executável)
+const TETO_DIA1 = 64.87, TETO_ALVO = 87.34, FMIN = D.faixaMin;
+let op = { ttr:4, trt:24, csat:75, vol:2000 };
+let roiPeriod = 'mes';
+
+const ISTATE = {};            // 0=a_validar, 1=em construção, 2=no ar
+INTEG.forEach(it => ISTATE[it.id] = 0);
+
+function liveSet() {
+  const s = new Set();
+  INTEG.forEach(it => { if (ISTATE[it.id] === 2) s.add(it.id); });
+  return s;
+}
+// cumulativo: TAG sobe pra ret_alvo só quando TODAS as integrações dela estão no ar
+// Edição sem API = ret efetivo 0 (ClaudIA não consegue executar sem integração)
+function ceilingFor(live) {
+  let s = 0;
+  TAGS.forEach(t => {
+    const integ = t.integracoes || [];
+    const isEdicaoSemApi = (t.classe || '').includes('edicao') && integ.length === 0;
+    if (isEdicaoSemApi) return; // contribui 0pp
+    const isN3 = (t.classe || '') === 'escalonado_n3';
+    if (isN3) return; // humano sempre → 0pp
+    const isVisSemApi = (t.classe || '').includes('visualizacao') && integ.length === 0;
+    if (isVisSemApi) return; // Visualização sem API de consulta → 0pp no lançamento
+    if (integ.length && integ.every(id => live.has(id))) s += t.tickets * t.ret_alvo;
+    else s += t.tickets * t.ret_dia1;
+  });
+  return TOTAL ? s / TOTAL * 100 : 0;
+}
+function projectedTeto() { return ceilingFor(liveSet()); }
+function countState(v) { return INTEG.filter(it => ISTATE[it.id] === v).length; }
+function rangeStr(c) { return Math.round(c * FMIN) + '–' + Math.round(c) + '%'; }
+function lowOf(c) { return c * FMIN; }
+
+function pulse(el) {
+  if (!el) return;
+  el.style.transition = 'transform 0.18s';
+  el.style.transform = 'scale(1.06)';
+  setTimeout(() => { el.style.transform = 'scale(1)'; }, 200);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'impacto') renderImpact();
+}
+
+function setVgView(v, btn) {
+  document.querySelectorAll('.vg-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('vg-cards').style.display = (v === 'cards') ? '' : 'none';
+  document.getElementById('vg-fluxo').style.display = (v === 'fluxo') ? '' : 'none';
+}
+
+function toggleTheme(i) {
+  const row = document.querySelector('.comp-row[data-tagidx="' + i + '"]');
+  if (row) row.classList.toggle('open');
+}
+
+function setState(name) {
+  if (name === 'dia1') INTEG.forEach(it => ISTATE[it.id] = 0);
+  else if (name === 'construcao') INTEG.forEach(it => ISTATE[it.id] = 1);
+  else if (name === 'alvo') INTEG.forEach(it => ISTATE[it.id] = 2);
+  syncTriStates(); syncStateButtons(); refreshAll();
+}
+function detectPreset() {
+  const v0 = countState(0), v1 = countState(1), v2 = countState(2), n = INTEG.length;
+  if (n === 0 || v0 === n) return 'dia1';
+  if (v1 === n) return 'construcao';
+  if (v2 === n) return 'alvo';
+  return 'custom';
+}
+function syncStateButtons() {
+  const p = detectPreset();
+  ['dia1','construcao','alvo','custom'].forEach(k => {
+    const el = document.getElementById('st-' + k);
+    if (el) el.classList.toggle('active', k === p);
+  });
+}
+function setInteg(id, s) {
+  ISTATE[id] = s; syncTriStates(); syncStateButtons(); refreshAll(); syncGraphNodes();
+}
+function cycleInteg(id) { setInteg(id, (ISTATE[id] + 1) % 3); }
+function bulkInteg(s) {
+  INTEG.forEach(it => ISTATE[it.id] = s); syncTriStates(); syncStateButtons(); refreshAll();
+}
+function syncTriStates() {
+  document.querySelectorAll('.tri-state').forEach(wrap => {
+    const id = wrap.dataset.integ;
+    wrap.querySelectorAll('button').forEach(b => {
+      b.className = (parseInt(b.dataset.s) === ISTATE[id]) ? 'on' + ISTATE[id] : '';
+    });
+  });
+}
+
+function setMapView(v, btn) {
+  document.querySelectorAll('.map-viewtoggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('map-grafo').style.display = (v === 'grafo') ? '' : 'none';
+  document.getElementById('map-lista').style.display = (v === 'lista') ? '' : 'none';
+}
+
+// hover no grafo: destaca as arestas conectadas ao nó
+function hlNode(g) {
+  const svg = g.closest('.graph-svg');
+  if (!svg) return;
+  svg.classList.add('hl');
+  const theme = g.dataset.theme, integ = g.dataset.integ;
+  svg.querySelectorAll('.gedge').forEach(e => {
+    const on = (theme && e.dataset.theme === theme) || (integ && e.dataset.integ === integ);
+    e.classList.toggle('on', on);
+  });
+}
+function unhl() {
+  document.querySelectorAll('.graph-svg').forEach(svg => {
+    svg.classList.remove('hl');
+    svg.querySelectorAll('.gedge.on').forEach(e => e.classList.remove('on'));
+  });
+}
+
+function refreshAll() {
+  const teto = projectedTeto();
+  const preset = detectPreset();
+  const proj = document.getElementById('hero-proj');
+  if (proj) { proj.textContent = rangeStr(teto); pulse(proj); }
+  const subMap = { dia1:'Faixa conservadora no lançamento', construcao:'Integrações em construção — agentes ainda não no ar', alvo:'Mapa completo + agentes no ar (alvo)', custom:'Cenário customizado do Mapa' };
+  const projSub = document.getElementById('hero-proj-sub');
+  if (projSub) projSub.textContent = subMap[preset];
+  const gapPill = document.getElementById('hero-gap');
+  if (gapPill) {
+    const rem = TETO_ALVO - teto;
+    gapPill.textContent = rem > 0.5 ? ('potencial até ' + Math.round(TETO_ALVO) + '% (alvo)') : 'no teto alvo ✓';
+  }
+  const mt = document.getElementById('map-teto');
+  if (mt) { mt.textContent = rangeStr(teto); pulse(mt); }
+  const fill = document.getElementById('map-fill');
+  if (fill) fill.style.width = Math.min(100, teto) + '%';
+  const dmark = document.getElementById('map-dia1mark');
+  if (dmark) dmark.style.left = TETO_DIA1 + '%';
+  const help = document.getElementById('map-help');
+  if (help) {
+    const c = countState(2), b = countState(1);
+    help.innerHTML = '<b>' + c + '</b> integração(ões) no ar · <b>' + b + '</b> em construção. ' +
+      (preset === 'construcao'
+        ? 'Confirmar/construir <b>não</b> move o teto sozinho — o ganho se realiza quando o agente vai ao ar.'
+        : 'Só integração <b>No ar</b> move o teto. Quando todas de um tema ficam no ar, ele sobe da retenção de lançamento pra alvo.');
+  }
+  const live = liveSet();
+  // estado por TAG na composição
+  document.querySelectorAll('[data-tagstate]').forEach(el => {
+    const t = TAGS[parseInt(el.dataset.tagstate)];
+    const integ = t.integracoes || [];
+    let st = 'dia1', lbl = 'no lançamento';
+    if (integ.length) {
+      const allLive = integ.every(id => live.has(id));
+      const anyBuild = integ.some(id => ISTATE[id] >= 1);
+      if (allLive && t.ret_alvo > t.ret_dia1) { st = 'alvo'; lbl = 'no ar (alvo)'; }
+      else if (anyBuild) { st = 'construcao'; lbl = 'em construção'; }
+    }
+    el.className = 'tag-state ' + st; el.textContent = lbl;
+  });
+  // chips de integração na composição
+  document.querySelectorAll('.integ-chip[data-integ]').forEach(ch => {
+    const s = ISTATE[ch.dataset.integ] || 0;
+    ch.className = 'integ-chip' + (s === 2 ? ' live' : (s === 1 ? ' build' : ''));
+  });
+  // grafo: nós de integração (estado) + arestas + temas promovidos
+  document.querySelectorAll('.gin').forEach(g => {
+    g.setAttribute('class', 'gin s' + (ISTATE[g.dataset.integ] || 0));
+  });
+  document.querySelectorAll('.gedge').forEach(e => {
+    e.classList.toggle('live', ISTATE[e.dataset.integ] === 2);
+  });
+  document.querySelectorAll('.gth').forEach(g => {
+    const t = TAGS.find(x => x.nome === g.dataset.theme);
+    if (!t) return;
+    const integ = t.integracoes || [];
+    const promoted = integ.length && integ.every(id => live.has(id)) && t.ret_alvo > t.ret_dia1;
+    g.classList.toggle('promoted', !!promoted);
+  });
+  // impacto
+  const il = document.getElementById('impact-teto-lbl');
+  if (il) il.textContent = rangeStr(teto);
+  const isl = document.getElementById('impact-state-lbl');
+  if (isl) isl.textContent = '(' + {dia1:'no lançamento', construcao:'em construção', alvo:'alvo', custom:'customizado'}[preset] + ')';
+  renderImpact(); renderROI();
+
+  renderBreakdown();
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('pt-BR'); }
+function fmtBR(n) { return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); }
+
+function changeOp(key, d) {
+  const limits = { ttr:[1,48], trt:[2,168], csat:[10,100], vol:[200,200000] };
+  op[key] = Math.max(limits[key][0], Math.min(limits[key][1], op[key]+d));
+  renderImpact(); renderROI();
+}
+
+function renderImpact() {
+  const teto = projectedTeto();
+  const hi = teto / 100, lo = lowOf(teto) / 100;          // faixa
+  const iaLo = Math.round(op.vol * lo), iaHi = Math.round(op.vol * hi);
+  const humanHi = op.vol - iaLo;                            // residual no pior caso da faixa
+  const trtIA = Math.max(1, Math.round(op.trt * 0.35));
+  const csatIA = Math.min(98, Math.round(op.csat * 1.18));
+  ['ttr','trt','csat'].forEach(k => { const e = document.getElementById('op-'+k); if (e) e.textContent = op[k]; });
+  const ev = document.getElementById('op-vol'); if (ev) ev.textContent = fmt(op.vol);
+  const mg = document.getElementById('metricsGrid');
+  if (mg) mg.innerHTML = `
+    <div class="impact-card highlight"><div class="impact-label">⚡ Tempo de 1ª resposta</div>
+      <div class="impact-compare"><div class="impact-before"><div class="impact-val before">${op.ttr}h</div><div class="impact-sub">Hoje</div></div><div class="impact-arrow">→</div><div class="impact-after"><div class="impact-val after">&lt;5min</div><div class="impact-sub">Com ClaudIA</div></div></div>
+      <div style="text-align:center"><span class="impact-delta">↓ ${Math.round(op.ttr*60/5)}× mais rápido</span></div></div>
+    <div class="impact-card"><div class="impact-label">🕐 Tempo de resolução</div>
+      <div class="impact-compare"><div class="impact-before"><div class="impact-val before">${op.trt}h</div><div class="impact-sub">Hoje (média)</div></div><div class="impact-arrow">→</div><div class="impact-after"><div class="impact-val after">${trtIA}h</div><div class="impact-sub">Automatizados</div></div></div>
+      <div style="text-align:center"><span class="impact-delta">↓ 65% mais rápido</span></div></div>
+    <div class="impact-card"><div class="impact-label">😊 CSAT estimado</div>
+      <div class="impact-compare"><div class="impact-before"><div class="impact-val before">${op.csat}%</div><div class="impact-sub">Hoje</div></div><div class="impact-arrow">→</div><div class="impact-after"><div class="impact-val after">${csatIA}%</div><div class="impact-sub">Projeção</div></div></div>
+      <div style="text-align:center"><span class="impact-delta">↑ +${csatIA - op.csat}pp</span></div></div>
+    <div class="impact-card highlight"><div class="impact-label">🤖 Tickets resolvidos pela ClaudIA</div>
+      <div class="impact-compare"><div class="impact-before"><div class="impact-val before">0</div><div class="impact-sub">Hoje</div></div><div class="impact-arrow">→</div><div class="impact-after"><div class="impact-val after">${fmt(iaLo)}–${fmt(iaHi)}</div><div class="impact-sub">Por mês (faixa)</div></div></div>
+      <div style="text-align:center"><span class="impact-delta">${Math.round(lo*100)}–${Math.round(hi*100)}% do volume</span></div></div>`;
+  const sg = document.getElementById('scaleGrid');
+  if (sg) sg.innerHTML = `
+    <div class="scale-card"><div class="scale-val">+50%</div><div class="scale-label">${fmt(op.vol*1.5)} tickets/mês<br>sem novo headcount</div></div>
+    <div class="scale-card featured"><div class="scale-val">2×</div><div class="scale-label">${fmt(op.vol*2)} tickets/mês<br>mesma equipe</div></div>
+    <div class="scale-card"><div class="scale-val">3×</div><div class="scale-label">${fmt(op.vol*3)} tickets/mês<br>com pequeno reforço</div></div>`;
+}
+
+function setImpactMode(mode, btn) {
+  document.querySelectorAll('#impacto .mode-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('impact-qual').style.display = (mode === 'qual') ? '' : 'none';
+  document.getElementById('impact-roi').style.display = (mode === 'roi') ? '' : 'none';
+  if (mode === 'roi') renderROI();
+}
+
+function priceForVolume(v) {
+  for (const [cap, p] of D.pricing_tiers) { if (v <= cap) return p; }
+  return D.pricing_tiers[D.pricing_tiers.length-1][1];
+}
+let priceManuallySet = false;
+function renderROI() {
+  const tetoLow = lowOf(projectedTeto());     // piso conservador da faixa
+  const volEl = document.getElementById('roi-vol'); if (!volEl) return;
+  const vol = parseInt(volEl.value) || 0;
+  const setup = parseFloat(document.getElementById('roi-setup').value) || 0;
+  const priceEl = document.getElementById('roi-price');
+  if (!priceManuallySet) priceEl.value = priceForVolume(vol).toFixed(2);
+  const price = parseFloat(priceEl.value) || 0;
+  const resolvidos = vol * tetoLow / 100;
+  const residual = vol - resolvidos;
+  const custoVar = resolvidos * price;
+  const mult = roiPeriod === 'ano' ? 12 : 1;
+  document.getElementById('roi-teto').value = rangeStr(projectedTeto()) + ' (piso ' + Math.round(tetoLow) + '%)';
+  document.getElementById('roi-resolvidos').textContent = fmt(resolvidos*mult);
+  document.getElementById('roi-custo').textContent = fmtBR(custoVar*mult);
+  const cpt = resolvidos > 0 ? (custoVar + setup/12) / resolvidos : 0;
+  document.getElementById('roi-cpt').textContent = fmtBR(cpt);
+  document.getElementById('roi-residual').textContent = fmt(residual*mult);
+}
+function setRoiPeriod(p, btn) {
+  document.querySelectorAll('.roi-period button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); roiPeriod = p; renderROI();
+}
+
+const _roiVol = document.getElementById('roi-vol');
+const _roiPrice = document.getElementById('roi-price');
+const _roiSetup = document.getElementById('roi-setup');
+if (_roiVol) _roiVol.addEventListener('input', () => { priceManuallySet = false; renderROI(); });
+if (_roiPrice) _roiPrice.addEventListener('input', () => { priceManuallySet = true; renderROI(); });
+if (_roiSetup) _roiSetup.addEventListener('input', renderROI);
+
+syncTriStates();
+refreshAll();
+
+function renderBreakdown() {
+  const live = liveSet();
+  const preset = detectPreset();
+  const useAlvo = (preset === 'alvo') || (preset === 'custom');
+
+  const CLASS_COLORS = {
+    'conteudo': 'var(--green)', 'visualizacao': 'var(--blue)',
+    'edicao': 'var(--amber)', 'ruido': 'var(--slate)', 'n3': 'var(--purple)'
+  };
+  const CLASS_LABELS = {
+    'conteudo': 'Conteúdo', 'visualizacao': 'Visualização',
+    'edicao': 'Edição', 'ruido': 'Ruído', 'n3': 'Escalonado N3'
+  };
+
+  // Group tags by class
+  const groups = {};
+  let totalPp = 0, totalTkts = 0;
+  TAGS.forEach(t => {
+    const cls = (t.classe || '').toLowerCase().replace(/[^a-z]/g,'');
+    const norm = cls.includes('conteudo') || cls.includes('conte') ? 'conteudo'
+      : cls.includes('visual') ? 'visualizacao'
+      : cls.includes('edicao') || cls.includes('edi') ? 'edicao'
+      : cls.includes('ruido') || cls.includes('ru') ? 'ruido'
+      : cls.includes('n3') || cls.includes('escal') || cls === 'escalonado_n3' ? 'n3' : 'conteudo';
+    if (!groups[norm]) groups[norm] = { tickets: 0, pp: 0 };
+    const hasApi = (t.integracoes || []).length > 0 && (t.integracoes || []).every(id => ISTATE[id] === 2);
+    const isEdicao = norm === 'edicao';
+    const isVis = norm === 'visualizacao';
+    const isN3bd = norm === 'n3';
+    // N3 = humano sempre → 0pp
+    // Edição sem API = escrita bloqueada → 0pp
+    // Visualização sem API = leitura bloqueada → 0pp no lançamento
+    const effectiveRet = (isN3bd) ? 0
+      : (isEdicao && !hasApi) ? 0
+      : (isVis && !hasApi) ? 0
+      : (useAlvo ? (t.ret_alvo || t.ret_dia1) : t.ret_dia1);
+    const ret = effectiveRet;
+    const pp = (t.tickets / TOTAL) * ret * 100;
+    groups[norm].tickets += t.tickets;
+    groups[norm].pp += pp;
+    totalPp += pp;
+    totalTkts += Math.round(t.tickets * ret);
+  });
+
+  const rows = document.getElementById('bd-rows');
+  if (!rows) return;
+  rows.innerHTML = '';
+  const maxPp = Math.max(...Object.values(groups).map(g => g.pp));
+  Object.entries(groups).sort((a,b) => b[1].pp - a[1].pp).forEach(([cls, g]) => {
+    if (g.tickets === 0) return;
+    const color = CLASS_COLORS[cls] || 'var(--brand)';
+    const pct = (g.tickets / TOTAL * 100).toFixed(0);
+    const pp = g.pp.toFixed(1);
+    const barW = maxPp > 0 ? (g.pp / maxPp * 100) : 0;
+    const row = document.createElement('div');
+    row.className = 'bd-row';
+    row.innerHTML = `
+      <div><div class="bd-label">${CLASS_LABELS[cls] || cls}</div>
+           <div class="bd-sub">${pct}% da base · ${g.tickets} tickets</div></div>
+      <div class="bd-op">×</div>
+      <div class="bd-pct" style="color:${color}">${(g.tickets > 0 ? (g.pp * TOTAL / g.tickets).toFixed(0) : '—')}%<br>
+        <span style="font-size:0.65rem;font-weight:400;color:var(--gray)">retenção média</span></div>
+      <div class="bd-op">=</div>
+      <div class="bd-contrib">
+        <div class="bd-mini-bar-wrap"><div class="bd-mini-bar" style="background:${color};width:${barW.toFixed(0)}%"></div></div>
+        <div class="bd-pp" style="color:${color}">${pp}pp</div>
+      </div>`;
+    rows.appendChild(row);
+  });
+
+  const pctEl = document.getElementById('bd-pct');
+  if (pctEl) {
+    const activePreset = document.querySelector('.preset-card.active-preset');
+    const presetName = activePreset ? activePreset.dataset.preset : null;
+    pctEl.textContent = (presetName === 'lancamento') ? '65%' : (totalPp.toFixed(0) + '%');
+  }
+  const totalRow = document.getElementById('bd-total-row');
+  if (totalRow) {
+    totalRow.querySelector('.bd-total-pct').textContent = totalPp.toFixed(0) + '%';
+    const bar = totalRow.querySelector('.bd-total-bar-fill');
+    if (bar) bar.style.width = Math.min(totalPp, 100) + '%';
+  }
+}
+
+
+
+// === PRESET-CARDS (Moavi format) ===
+const PRESET_CONFIGS = {
+  lancamento: { apis: 'none' },
+  alvo:       { apis: 'all'  },
+};
+
+function setPreset(preset, el) {
+  const cfg = PRESET_CONFIGS[preset];
+  if (!cfg) return;
+  INTEG.forEach(it => {
+    if (cfg.apis === 'none') ISTATE[it.id] = 0;
+    else                     ISTATE[it.id] = 2;
+  });
+  // Update active card
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active-preset'));
+  const target = el || document.querySelector('.preset-card[data-preset="' + preset + '"]');
+  if (target) target.classList.add('active-preset');
+  // Update hero bd-pct title
+  const bdPct = document.getElementById('bd-pct');
+  if (bdPct) bdPct.textContent = preset === 'lancamento' ? '65%' : '87%';
+  syncTriStates(); syncStateButtons(); refreshAll();
+  renderBreakdown();
+}
+
+
+function syncGraphNodes() {
+  INTEG.forEach(it => {
+    const node = document.getElementById('gnode-' + it.id);
+    if (node) node.className = 'gnode gin' + (ISTATE[it.id] > 0 ? ' s' + ISTATE[it.id] : '');
+    document.querySelectorAll('.gedge[data-integ="' + it.id + '"]').forEach(e => {
+      e.classList.toggle('live', ISTATE[it.id] === 2);
+    });
+  });
+  // promote theme nodes when all integ live
+  const live = liveSet();
+  TAGS.forEach((t, i) => {
+    const integ = t.integracoes || [];
+    if (!integ.length) return;
+    const el = document.getElementById('gth-' + i);
+    if (el) el.classList.toggle('promoted', integ.every(id => live.has(id)));
+  });
+}
+window.addEventListener('load', function() { setTimeout(() => { renderBreakdown(); syncGraphNodes(); }, 50); });
+</script>
+</body>
+</html>
